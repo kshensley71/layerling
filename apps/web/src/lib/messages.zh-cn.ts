@@ -92,7 +92,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "用户指南",
   "dashboard.faq": "常见问题",
   "dashboard.sponsor": "捐赠给 3D Builder",
-  "footer.trademark": "Tinkercad 是 Autodesk, Inc. 的商标。3D Builder 是一个独立项目，与 Autodesk 无关联，也未获其认可或赞助。",
+  "footer.trademark": "3D Builder 是开源项目 Layerling 的分支。Tinkercad 是 Autodesk, Inc. 的商标。3D Builder 是一个独立项目，与 Autodesk 无关联，也未获其认可或赞助。",
   "dashboard.updateAvailable": "有可用更新：{version}",
   "newVersion.title": "3D Builder 新版本已就绪",
   "newVersion.body": "此页面启动时使用的是版本 {current}；服务器现在已是 {latest}。重新加载即可切换——你的设计保存在此浏览器中，当前打开的设计会先保存，然后原样恢复。",

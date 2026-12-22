@@ -33,15 +33,23 @@ export function useWelcomeHidden() {
 }
 
 /**
- * The short guide at the top of the start page. Open on a first visit, when there is nothing else
- * to look at, and folded to one line once designs exist; the cross puts it away for good, and the
- * footer link brings it back, open and in view.
+ * The short guide at the bottom of the start page. Collapsed on start so the
+ * workspace stays lean, and expandable on click; the cross puts it away for
+ * good, and the footer link brings it back, open and in view.
  */
-export function DashboardWelcome({ open, onHide }: { open: boolean; onHide: () => void }) {
+export function DashboardWelcome({ open = false, onHide }: { open?: boolean; onHide: () => void }) {
+  const [isOpen, setIsOpen] = useState(open);
+  useEffect(() => {
+    if (open) setIsOpen(true);
+  }, [open]);
   // The cross sits beside the fold, not in it: inside a closed <details> it would be hidden too.
   return (
     <div className="dashboard-welcome-frame" id="welcome">
-      <details className="dashboard-welcome" open={open}>
+      <details
+        className="dashboard-welcome"
+        open={isOpen}
+        onToggle={(event) => setIsOpen(event.currentTarget.open)}
+      >
         <summary className="dashboard-welcome-summary">
           <span className="dashboard-welcome-summary-title">{t("welcome.teaserTitle")}</span>
           <span className="dashboard-welcome-summary-hint">{t("welcome.teaserHint")}</span>

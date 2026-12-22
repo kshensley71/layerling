@@ -92,7 +92,7 @@ export const MESSAGES_EN = {
   "dashboard.userGuide": "User guide",
   "dashboard.faq": "FAQ",
   "dashboard.sponsor": "Donate to 3D Builder",
-  "footer.trademark": "Tinkercad is a trademark of Autodesk, Inc. 3D Builder is an independent project and is not affiliated with, endorsed or sponsored by Autodesk.",
+  "footer.trademark": "3D Builder is a fork of the open source project Layerling. Tinkercad is a trademark of Autodesk, Inc. 3D Builder is an independent project and is not affiliated with, endorsed or sponsored by Autodesk.",
   "dashboard.updateAvailable": "Update available: {version}",
   "newVersion.title": "A new version of 3D Builder is ready",
   "newVersion.body": "This page started with version {current}; the server now has {latest}. Reload to switch - your designs are kept in this browser, and the one you have open is saved first and comes back just as it is.",

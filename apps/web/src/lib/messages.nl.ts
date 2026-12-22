@@ -91,7 +91,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "dashboard.userGuide": "Handleiding",
   "dashboard.faq": "FAQ",
   "dashboard.sponsor": "Doneer aan 3D Builder",
-  "footer.trademark": "Tinkercad is een handelsmerk van Autodesk, Inc. 3D Builder is een onafhankelijk project en is niet gelieerd aan, goedgekeurd of gesponsord door Autodesk.",
+  "footer.trademark": "3D Builder is een fork van het opensourceproject Layerling. Tinkercad is een handelsmerk van Autodesk, Inc. 3D Builder is een onafhankelijk project en is niet gelieerd aan, goedgekeurd of gesponsord door Autodesk.",
   "dashboard.updateAvailable": "Update beschikbaar: {version}",
   "newVersion.title": "Er staat een nieuwe versie van 3D Builder klaar",
   "newVersion.body": "Deze pagina is gestart met versie {current}; de server heeft nu {latest}. Herlaad om over te stappen - je ontwerpen blijven in deze browser bewaard, en het ontwerp dat je open hebt wordt eerst opgeslagen en komt precies zo terug.",

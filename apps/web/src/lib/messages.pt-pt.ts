@@ -84,7 +84,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "Guia do utilizador",
   "dashboard.faq": "FAQ",
   "dashboard.sponsor": "Doar ao 3D Builder",
-  "footer.trademark": "Tinkercad é uma marca registada da Autodesk, Inc. O 3D Builder é um projeto independente, sem qualquer afiliação, aprovação ou patrocínio da Autodesk.",
+  "footer.trademark": "O 3D Builder é um fork do projeto de código aberto Layerling. Tinkercad é uma marca registada da Autodesk, Inc. O 3D Builder é um projeto independente, sem qualquer afiliação, aprovação ou patrocínio da Autodesk.",
   "dashboard.updateAvailable": "Atualização disponível: {version}",
   "newVersion.title": "Está disponível uma nova versão do 3D Builder",
   "newVersion.body": "Esta página foi aberta com a versão {current}; o servidor já tem a versão {latest}. Recarrega a página para alterar a versão. Os teus projetos mantêm-se guardados neste navegador. O projeto que tens aberto é guardado antes de recarregar e volta a abrir tal como está.",

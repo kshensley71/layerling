@@ -84,7 +84,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "사용자 가이드",
   "dashboard.faq": "FAQ",
   "dashboard.sponsor": "3D Builder 후원하기",
-  "footer.trademark": "Tinkercad는 Autodesk, Inc.의 상표입니다. 3D Builder은 독립 프로젝트이며 Autodesk와 제휴, 보증 또는 후원 관계가 없습니다.",
+  "footer.trademark": "3D Builder는 오픈 소스 프로젝트 Layerling의 포크입니다. Tinkercad는 Autodesk, Inc.의 상표입니다. 3D Builder은 독립 프로젝트이며 Autodesk와 제휴, 보증 또는 후원 관계가 없습니다.",
   "dashboard.updateAvailable": "업데이트 가능: {version}",
   "newVersion.title": "3D Builder 새 버전이 준비되었습니다",
   "newVersion.body": "이 페이지는 {current} 버전으로 시작되었으며, 현재 서버에는 {latest} 버전이 있습니다. 전환하려면 새로고침하세요. 디자인은 이 브라우저에 보관되며, 열려 있는 디자인은 먼저 저장된 후 그대로 다시 열립니다.",

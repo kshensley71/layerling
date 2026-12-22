@@ -152,7 +152,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "notice.sentAllMany": "Počet projektů na serveru: {count}.",
   "notice.sentAllMany.few": "{count} projekty jsou na serveru.",
   "notice.sentAllPartial": "Na server přesunuto: {done}. Nepodařilo se přesunout: {failed}; tyto projekty zůstávají v prohlížeči.",
-  "footer.trademark": "Tinkercad je ochranná známka společnosti Autodesk, Inc. 3D Builder je nezávislý projekt a není se společností Autodesk propojen, podporován ani sponzorován.",
+  "footer.trademark": "3D Builder je fork open-source projektu Layerling. Tinkercad je ochranná známka společnosti Autodesk, Inc. 3D Builder je nezávislý projekt a není se společností Autodesk propojen, podporován ani sponzorován.",
   "workspace.classicLook": "Klasický vzhled",
   "workspace.classicLookHint": "Bílý podklad, světle modrá mřížka s tmavší čárou po centimetru, černé hrany a osvětlení shora s jemnými stíny. Všechna nastavení lze později změnit.",
   "shell.errorCannotHollow": "Toto těleso nelze vytvořit jako duté ani s velmi tenkou stěnou. Jeho obrys pravděpodobně není pro CAD jádro dostatečně čistý. Příčinou může být výřez dotýkající se vnějšího okraje, například dveřní otvor sahající ke spodní hraně importovaného tělesa.",

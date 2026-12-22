@@ -5,7 +5,7 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
-import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Star, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
@@ -15,9 +15,6 @@ import { useMovablePanel } from "@/lib/useMovablePanel";
 import { AppFooter } from "@/components/AppFooter";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
-import { useAppUpdate } from "@/lib/useAppUpdate";
-import { runsOnThisComputer } from "@/lib/appUpdate";
-import { guideHref } from "@/lib/guideLinks";
 import { sharedListingFailureOutcome, sharedProjectSaveTarget, sharedProjectThumbnailUrl } from "@/lib/sharedProjectTarget";
 import { storeFolderMoveProblem, storeFolderMoveTargets, storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
 import { cardTooltip } from "@/lib/cardTooltip";
@@ -89,10 +86,7 @@ import { BackupStatusShield, BrowserBackupNote, DesignTabs, YourBackupCard, back
 import { InstallAppHint } from "@/components/InstallAppHint";
 import { TabletHint } from "@/components/TabletHint";
 import { WhatsNewCard } from "@/components/WhatsNewCard";
-import { AnnouncementCard } from "@/components/AnnouncementCard";
-import { UpdatePreview } from "@/components/UpdatePreview";
 import { useWhatsNew } from "@/lib/useWhatsNew";
-import { useAnnouncements } from "@/lib/useAnnouncements";
 import { TabPresenceNotice } from "@/components/TabPresenceNotice";
 import { SafeModeErrorBoundary } from "@/components/SafeModeErrorBoundary";
 import { duplicateName, type DuplicateNamePatterns } from "@/lib/duplicateName";
@@ -5649,12 +5643,7 @@ function Dashboard({
   const shieldStatus = localDesigns.length > 0 ? backupStatus({ folder: backupFolderShown, automaticWhen: folderBackupWhen, folderStale, held: folderBackupHeld, urgency: backupLevel }) : null;
   const showBrowserTab = !sharedProjectsEnabled || !newDesignsOnServerLocked || localDesigns.length > 0;
   const activeSection: DashboardSection = !sharedProjectsEnabled ? "home" : showBrowserTab ? dashboardSection : "shared";
-  const { update, isDismissed, dismiss: dismissUpdate } = useAppUpdate(LYL_CREATED_WITH_VERSION);
-  // Known only in the browser, so the first render matches the server's.
-  const [updateRunsLocally, setUpdateRunsLocally] = useState(false);
-  useEffect(() => setUpdateRunsLocally(runsOnThisComputer()), []);
-  const whatsNew = useWhatsNew(LYL_CREATED_WITH_VERSION);
-  const announcements = useAnnouncements();
+  const whatsNew = useWhatsNew(LYL_CREATED_WITH_VERSION, false);
   const simpleMode = useSimpleMode();
   const [openProjectMenuId, setOpenProjectMenuId] = useState<string | null>(null);
   const [openSharedProjectMenuKey, setOpenSharedProjectMenuKey] = useState<string | null>(null);
@@ -6634,43 +6623,6 @@ function Dashboard({
 
       <div className="dashboard-layout">
         <section className={`dashboard-main${hasProjects ? " has-projects" : ""}`} aria-label={activeSection === "shared" ? t("shared.title") : t("dashboard.projects")}>
-          {update && !isDismissed && !simpleMode ? (
-            <aside
-              className="dashboard-update-notice"
-              role="status"
-              aria-label={t("dashboard.updateAvailable", { version: update.latestVersion })}
-            >
-              <div className="dashboard-update-notice-content">
-                <Sparkles size={18} className="dashboard-update-icon" aria-hidden="true" />
-                <span>
-                  {t("dashboard.updateBannerText", { current: LYL_CREATED_WITH_VERSION, latest: update.latestVersion })}
-                  {/* A copy on this computer updates itself when started again: no zip from the release notes there. */}
-                  {updateRunsLocally ? <> {t("dashboard.updateBannerLocal")}</> : null}
-                </span>
-                <a
-                  href={updateRunsLocally ? guideHref(language, undefined, "faqOwnCopyUpdates") : update.releaseUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="dashboard-update-link"
-                >
-                  {t(updateRunsLocally ? "dashboard.updateBannerLocalLink" : "dashboard.updateBannerLink")}
-                </a>
-              </div>
-              <button
-                type="button"
-                className="dashboard-update-dismiss"
-                onClick={dismissUpdate}
-                aria-label={t("dashboard.updateDismiss")}
-                title={t("dashboard.updateDismiss")}
-              >
-                <X size={16} />
-              </button>
-              <UpdatePreview update={update} currentVersion={LYL_CREATED_WITH_VERSION} />
-            </aside>
-          ) : null}
-          {welcome.hidden === false && !simpleMode ? (
-            <DashboardWelcome open={(!hasProjects && !sharedTotal) || welcomeReopened} onHide={welcome.hide} />
-          ) : null}
           {/* Order follows what someone actually does: start something new,
               pick up where they left off, open something that exists. The
               same three on both tabs: they do not depend on where designs live. */}
@@ -6707,7 +6659,6 @@ function Dashboard({
               ) : null}
             </div>
           ) : null}
-          {announcements.shown && !simpleMode ? <AnnouncementCard announcement={announcements.shown} reveal={announcements.reopened} onClose={announcements.close} /> : null}
           {whatsNew.view && !simpleMode ? <WhatsNewCard view={whatsNew.view} current={LYL_CREATED_WITH_VERSION} onClose={whatsNew.dismiss} /> : null}
           {simpleMode ? null : <InstallAppHint />}
           {simpleMode ? null : <TabletHint />}
@@ -7419,8 +7370,11 @@ function Dashboard({
             </>
           )}
         </section>
+        {welcome.hidden === false && !simpleMode ? (
+          <DashboardWelcome open={welcomeReopened} onHide={welcome.hide} />
+        ) : null}
         {/* Below the designs, at the bottom of the window while they leave room (Discussion #2376). */}
-        <AppFooter version={LYL_CREATED_WITH_VERSION} updateInfo={update} onShowWelcome={welcome.hidden && !simpleMode ? showWelcome : undefined} onShowAnnouncement={announcements.closedButActive && !simpleMode ? announcements.reopen : undefined} />
+        <AppFooter version={LYL_CREATED_WITH_VERSION} updateInfo={null} onShowWelcome={welcome.hidden && !simpleMode ? showWelcome : undefined} />
       </div>
 
       {selectionDeletePending && selectedCount > 0 ? (

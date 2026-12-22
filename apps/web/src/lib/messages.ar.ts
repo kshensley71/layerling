@@ -101,7 +101,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.userGuide": "دليل المستخدم",
   "dashboard.faq": "أسئلة شائعة",
   "dashboard.sponsor": "تبرع لـ 3D Builder",
-  "footer.trademark": "Tinkercad هي علامة تجارية لشركة Autodesk, Inc. برنامج 3D Builder هو مشروع مستقل وليس تابعًا لشركة Autodesk أو مدعومًا منها.",
+  "footer.trademark": "3D Builder هو تفرّع من المشروع مفتوح المصدر Layerling. Tinkercad هي علامة تجارية لشركة Autodesk, Inc. برنامج 3D Builder هو مشروع مستقل وليس تابعًا لشركة Autodesk أو مدعومًا منها.",
   "dashboard.updateAvailable": "يتوفر تحديث: {version}",
   "newVersion.title": "إصدار جديد من 3D Builder جاهز",
   "newVersion.body": "بدأت هذه الصفحة بالإصدار {current}؛ بينما يحمل الخادم الآن {latest}. أعد التحميل للتبديل - تُحفظ تصاميمك في هذا المتصفح، والتصميم المفتوح يُحفظ أولًا ثم يعود كما كان.",

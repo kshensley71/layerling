@@ -8516,7 +8516,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "sketch.star": "Zvezda",
   "sketch.polygonSides": "Stranice / kraki",
   "sketch.starInner": "Notranja velikost zvezde",
-  "footer.trademark": "Tinkercad je blagovna znamka podjetja Autodesk, Inc. 3D Builder je neodvisen projekt in ni povezan z Autodeskom, ga ne podpira in ga ne sponzorira.",
+  "footer.trademark": "3D Builder je odcep (fork) odprtokodnega projekta Layerling. Tinkercad je blagovna znamka podjetja Autodesk, Inc. 3D Builder je neodvisen projekt in ni povezan z Autodeskom, ga ne podpira in ga ne sponzorira.",
   "shell.errorCannotHollow": "Tega telesa ni mogoče izdolbiti, niti z zelo tanko steno. Njegov obris verjetno ni dovolj čist za CAD-jedro; vzrok je lahko izrez, ki se dotika zunanjega roba, na primer vrata, izrezana do spodnjega roba uvožene oblike.",
   "status.sketchLinesCurved": "Ukrivljenih črt: {count}",
   "status.sketchLinesCurved.one": "Ukrivljena {count} črta",

@@ -84,7 +84,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "Panduan pengguna",
   "dashboard.faq": "Soalan lazim",
   "dashboard.sponsor": "Sumbang kepada 3D Builder",
-  "footer.trademark": "Tinkercad ialah tanda dagangan Autodesk, Inc. 3D Builder ialah projek bebas dan tidak bersekutu dengan, disokong atau ditaja oleh Autodesk.",
+  "footer.trademark": "3D Builder ialah cabang (fork) daripada projek sumber terbuka Layerling. Tinkercad ialah tanda dagangan Autodesk, Inc. 3D Builder ialah projek bebas dan tidak bersekutu dengan, disokong atau ditaja oleh Autodesk.",
   "dashboard.updateAvailable": "Kemas kini tersedia: {version}",
   "newVersion.title": "Versi baharu 3D Builder sedia digunakan",
   "newVersion.body": "Halaman ini dimulakan dengan versi {current}; pelayan kini mempunyai versi {latest}. Muat semula untuk beralih kepada versi baharu — reka bentuk anda kekal dalam pelayar ini. Reka bentuk yang sedang dibuka akan disimpan dahulu dan dipaparkan semula seperti sebelumnya.",

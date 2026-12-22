@@ -84,7 +84,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "Brukerveiledning",
   "dashboard.faq": "FAQ",
   "dashboard.sponsor": "Doner til 3D Builder",
-  "footer.trademark": "Tinkercad er et varemerke som tilhører Autodesk, Inc. 3D Builder er et uavhengig prosjekt og er ikke tilknyttet, godkjent eller sponset av Autodesk.",
+  "footer.trademark": "3D Builder er en fork av åpen kildekode-prosjektet Layerling. Tinkercad er et varemerke som tilhører Autodesk, Inc. 3D Builder er et uavhengig prosjekt og er ikke tilknyttet, godkjent eller sponset av Autodesk.",
   "dashboard.updateAvailable": "Oppdatering tilgjengelig: {version}",
   "newVersion.title": "En ny versjon av 3D Builder er klar",
   "newVersion.body": "Denne siden startet med versjon {current}; serveren har nå {latest}. Last inn på nytt for å bytte – designene dine beholdes i denne nettleseren, og det du har åpent lagres først og kommer tilbake akkurat som det er.",

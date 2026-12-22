@@ -90,7 +90,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "dashboard.forum": "Forum",
   "dashboard.userGuide": "Anleitung",
   "dashboard.faq": "FAQ",
-  "footer.trademark": "Tinkercad ist eine Marke von Autodesk, Inc. 3D Builder ist ein unabhängiges Projekt und steht in keiner Verbindung zu Autodesk, wird nicht von Autodesk unterstützt oder gesponsert.",
+  "footer.trademark": "3D Builder ist ein Fork des Open-Source-Projekts Layerling. Tinkercad ist eine Marke von Autodesk, Inc. 3D Builder ist ein unabhängiges Projekt und steht in keiner Verbindung zu Autodesk, wird nicht von Autodesk unterstützt oder gesponsert.",
   "dashboard.sponsor": "An 3D Builder spenden",
   "newVersion.title": "Eine neue Version von 3D Builder ist da",
   "newVersion.body": "Diese Seite wurde mit Version {current} gestartet, auf dem Server liegt jetzt {latest}. Lade sie neu, um zu wechseln - deine Entwürfe bleiben in diesem Browser erhalten, der offene wird vorher gespeichert und kommt genau so zurück.",

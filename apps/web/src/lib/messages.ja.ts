@@ -92,7 +92,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "ユーザーガイド",
   "dashboard.faq": "FAQ",
   "dashboard.sponsor": "3D Builder に寄付する",
-  "footer.trademark": "TinkercadはAutodesk, Inc.の商標です。3D Builderは独立したプロジェクトであり、Autodeskとの提携、承認、後援はありません。",
+  "footer.trademark": "3D BuilderはオープンソースプロジェクトLayerlingのフォークです。TinkercadはAutodesk, Inc.の商標です。3D Builderは独立したプロジェクトであり、Autodeskとの提携、承認、後援はありません。",
   "dashboard.updateAvailable": "アップデートがあります: {version}",
   "newVersion.title": "3D Builderの新しいバージョンが使えます",
   "newVersion.body": "このページはバージョン{current}で起動しましたが、サーバーには{latest}があります。再読みこみすると切り替わります。デザインはこのブラウザーに保存されており、開いているデザインは先に保存されるので、同じ状態でもどります。",

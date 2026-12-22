@@ -3,11 +3,11 @@
  * browser, one for the server when there is one - with the controls of the open tab beside them.
  */
 
-/* The welcome guide comes first, under the header. Its cross sits on the frame, outside the fold,
-   so it stays in reach while the guide is folded to one line. */
+/* The welcome guide sits at the bottom above the footer, collapsed on start. Its cross sits on the
+   frame, outside the fold, so it stays in reach while the guide is folded to one line. */
 .dashboard-welcome-frame {
   position: relative;
-  margin-bottom: 22px;
+  margin: 0 22px 12px;
 }
 
 .dashboard-welcome-hide {

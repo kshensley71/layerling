@@ -101,7 +101,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.userGuide": "מדריך למשתמש",
   "dashboard.faq": "שאלות נפוצות",
   "dashboard.sponsor": "תרומה ל-3D Builder",
-  "footer.trademark": "Tinkercad הוא סימן מסחרי של Autodesk, Inc. 3D Builder הוא פרויקט עצמאי ואינו קשור ל-Autodesk, נתמך או ממומן על ידה.",
+  "footer.trademark": "3D Builder הוא פיצול (fork) של פרויקט הקוד הפתוח Layerling. Tinkercad הוא סימן מסחרי של Autodesk, Inc. 3D Builder הוא פרויקט עצמאי ואינו קשור ל-Autodesk, נתמך או ממומן על ידה.",
   "dashboard.updateAvailable": "עדכון זמין: {version}",
   "newVersion.title": "גרסה חדשה של 3D Builder מוכנה",
   "newVersion.body": "הדף הזה נפתח בגרסה {current}; בשרת יש עכשיו {latest}. יש לטעון מחדש כדי לעבור - העיצובים נשמרים בדפדפן הזה, והעיצוב הפתוח נשמר קודם וחוזר בדיוק כפי שהוא.",

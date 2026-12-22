@@ -98,7 +98,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.userGuide": "Руководство пользователя",
   "dashboard.faq": "Вопросы",
   "dashboard.sponsor": "Пожертвовать на 3D Builder",
-  "footer.trademark": "Tinkercad — товарный знак Autodesk, Inc. 3D Builder — независимый проект, не связанный с Autodesk, не одобренный и не спонсируемый ею.",
+  "footer.trademark": "3D Builder — форк проекта с открытым исходным кодом Layerling. Tinkercad — товарный знак Autodesk, Inc. 3D Builder — независимый проект, не связанный с Autodesk, не одобренный и не спонсируемый ею.",
   "dashboard.updateAvailable": "Доступно обновление: {version}",
   "newVersion.title": "Доступна новая версия 3D Builder",
   "newVersion.body": "Эта страница загружена с версией {current}, на сервере доступна {latest}. Перезагрузите, чтобы обновиться: ваши проекты хранятся в браузере, а открытый сейчас сначала сохранится и вернётся в том же виде.",

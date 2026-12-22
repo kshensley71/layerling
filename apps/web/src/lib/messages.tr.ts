@@ -84,7 +84,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "Kılavuz",
   "dashboard.faq": "SSS",
   "dashboard.sponsor": "3D Builder'e bağış yap",
-  "footer.trademark": "Tinkercad, Autodesk, Inc. şirketinin ticari markasıdır. 3D Builder bağımsız bir projedir; Autodesk ile bağlantılı değildir, Autodesk tarafından desteklenmez veya sponsor edilmez.",
+  "footer.trademark": "3D Builder, açık kaynaklı Layerling projesinin bir çatalıdır (fork). Tinkercad, Autodesk, Inc. şirketinin ticari markasıdır. 3D Builder bağımsız bir projedir; Autodesk ile bağlantılı değildir, Autodesk tarafından desteklenmez veya sponsor edilmez.",
   "dashboard.updateAvailable": "Güncelleme var: {version}",
   "newVersion.title": "3D Builder'in yeni bir sürümü hazır",
   "newVersion.body": "Bu sayfa {current} sürümüyle açıldı; sunucuda artık {latest} var. Geçmek için yeniden yükle - tasarımların bu tarayıcıda kalır, açık olan önce kaydedilir ve aynen geri gelir.",

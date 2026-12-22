@@ -85,7 +85,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.userGuide": "Ghid de utilizare",
   "dashboard.faq": "FAQ",
   "dashboard.sponsor": "Donează pentru 3D Builder",
-  "footer.trademark": "Tinkercad este o marcă înregistrată a Autodesk, Inc. 3D Builder este un proiect independent și nu este afiliat, susținut sau sponsorizat de Autodesk.",
+  "footer.trademark": "3D Builder este un fork al proiectului open source Layerling. Tinkercad este o marcă înregistrată a Autodesk, Inc. 3D Builder este un proiect independent și nu este afiliat, susținut sau sponsorizat de Autodesk.",
   "dashboard.updateAvailable": "Actualizare disponibilă: {version}",
   "newVersion.title": "O versiune nouă de 3D Builder este gata",
   "newVersion.body": "Această pagină a pornit cu versiunea {current}; serverul are acum {latest}. Reîncarcă-o ca să treci la ea - proiectele tale sunt păstrate în acest browser, iar cel pe care îl ai deschis este salvat mai întâi și revine exact așa cum era.",

@@ -91,10 +91,11 @@ function hasStoredDesigns() {
  * has the current version remembered, a returning one gets the list until they
  * close it. Opened by hand it lists the latest versions instead.
  */
-export function useWhatsNew(current: string) {
+export function useWhatsNew(current: string, autoShow: boolean = true) {
   const [view, setView] = useState<WhatsNewView | null>(null);
 
   useEffect(() => {
+    if (!autoShow) return;
     const seen = lastSeenVersion(readLastSeen(), hasStoredDesigns());
     if (seen === null) {
       rememberVersion(current);
@@ -112,7 +113,7 @@ export function useWhatsNew(current: string) {
     return () => {
       live = false;
     };
-  }, [current]);
+  }, [current, autoShow]);
 
   useEffect(() => {
     let live = true;

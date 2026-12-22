@@ -1685,7 +1685,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "Brugervejledning",
   "dashboard.faq": "FAQ",
   "dashboard.sponsor": "Donér til 3D Builder",
-  "footer.trademark": "Tinkercad er et varemærke tilhørende Autodesk, Inc. 3D Builder er et uafhængigt projekt og er ikke tilknyttet, anbefalet eller sponsoreret af Autodesk.",
+  "footer.trademark": "3D Builder er en fork af open source-projektet Layerling. Tinkercad er et varemærke tilhørende Autodesk, Inc. 3D Builder er et uafhængigt projekt og er ikke tilknyttet, anbefalet eller sponsoreret af Autodesk.",
   "dashboard.updateAvailable": "Opdatering tilgængelig: {version}",
   "newVersion.title": "En ny version af 3D Builder er klar",
   "newVersion.body": "Denne side startede med version {current}; serveren har nu {latest}. Genindlæs for at skifte - dine designs gemmes i denne browser, og det du har åbent gemmes først og kommer tilbage præcis som det var.",

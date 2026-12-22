@@ -84,7 +84,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "Käyttöopas",
   "dashboard.faq": "UKK",
   "dashboard.sponsor": "Tue 3D Builder-projektia",
-  "footer.trademark": "Tinkercad on Autodesk, Inc:n tavaramerkki. 3D Builder on itsenäinen projekti, eikä se ole sidoksissa Autodeskiin eikä Autodeskin tukema tai sponsoroima.",
+  "footer.trademark": "3D Builder on avoimen lähdekoodin Layerling-projektin haara (fork). Tinkercad on Autodesk, Inc:n tavaramerkki. 3D Builder on itsenäinen projekti, eikä se ole sidoksissa Autodeskiin eikä Autodeskin tukema tai sponsoroima.",
   "dashboard.updateAvailable": "Päivitys saatavilla: {version}",
   "newVersion.title": "Uusi versio 3D Builder-ohjelmasta on valmis",
   "newVersion.body": "Tämä sivu käynnistyi versiolla {current}; palvelimella on nyt versio {latest}. Lataa sivu uudelleen vaihtaaksesi – suunnitelmasi säilyvät tässä selaimessa, ja avoinna oleva suunnitelma tallennetaan ensin ja palautuu juuri sellaisenaan.",

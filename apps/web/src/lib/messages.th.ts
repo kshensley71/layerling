@@ -84,7 +84,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "คู่มือผู้ใช้",
   "dashboard.faq": "FAQ",
   "dashboard.sponsor": "สนับสนุน 3D Builder",
-  "footer.trademark": "Tinkercad เป็นเครื่องหมายการค้าของ Autodesk, Inc. 3D Builder เป็นโครงการอิสระ ไม่ได้เกี่ยวข้อง ได้รับการรับรอง หรือได้รับการสนับสนุนจาก Autodesk",
+  "footer.trademark": "3D Builder เป็นฟอร์กของโครงการโอเพนซอร์ส Layerling Tinkercad เป็นเครื่องหมายการค้าของ Autodesk, Inc. 3D Builder เป็นโครงการอิสระ ไม่ได้เกี่ยวข้อง ได้รับการรับรอง หรือได้รับการสนับสนุนจาก Autodesk",
   "dashboard.updateAvailable": "มีอัปเดต: {version}",
   "newVersion.title": "3D Builder รุ่นใหม่พร้อมแล้ว",
   "newVersion.body": "หน้านี้เริ่มด้วยรุ่น {current} ตอนนี้เซิร์ฟเวอร์มีรุ่น {latest} โหลดหน้าใหม่เพื่อเปลี่ยนรุ่น ดีไซน์ของคุณเก็บไว้ในเบราว์เซอร์นี้ และดีไซน์ที่เปิดอยู่จะถูกบันทึกก่อน แล้วกลับมาเหมือนเดิมทุกประการ",

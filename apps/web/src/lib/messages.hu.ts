@@ -90,7 +90,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "dashboard.userGuide": "Útmutató",
   "dashboard.faq": "GYIK",
   "dashboard.sponsor": "Adomány a 3D Buildernek",
-  "footer.trademark": "A Tinkercad az Autodesk, Inc. védjegye. A 3D Builder független projekt, nem kapcsolódik az Autodeskhez, és az Autodesk nem támogatja vagy szponzorálja.",
+  "footer.trademark": "A 3D Builder a nyílt forráskódú Layerling projekt elágazása (fork). A Tinkercad az Autodesk, Inc. védjegye. A 3D Builder független projekt, nem kapcsolódik az Autodeskhez, és az Autodesk nem támogatja vagy szponzorálja.",
   "dashboard.updateAvailable": "Frissítés érhető el: {version}",
   "newVersion.title": "Elkészült a 3D Builder új verziója",
   "newVersion.body": "Ez az oldal ezzel a verzióval indult: {current}; a szerveren most ez van: {latest}. Töltsd újra az oldalt a váltáshoz – a terveid ebben a böngészőben maradnak, a megnyitott tervet pedig előbb elmenti, és pontosan úgy kapod vissza, ahogy volt.",
