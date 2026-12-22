@@ -41,17 +41,30 @@ describe("lean launch page layout and attribution", () => {
     expect(details!.open).toBe(true);
   });
 
-  it("includes the Layerling open-source fork attribution in the dashboard footer disclaimer", () => {
-    const container = document.createElement("div");
-    document.body.append(container);
-    root = createRoot(container);
+  it("includes the Layerling open-source fork attribution and updated footer links", () => {
+    for (const variant of ["dashboard", "editor"] as const) {
+      const container = document.createElement("div");
+      document.body.append(container);
+      root = createRoot(container);
 
-    act(() => {
-      root!.render(createElement(AppFooter, { variant: "dashboard", version: "1.210.0", updateInfo: null }));
-    });
+      act(() => {
+        root!.render(createElement(AppFooter, { variant, version: "1.210.0", updateInfo: null }));
+      });
 
-    const disclaimer = container.querySelector(".dashboard-trademark")?.textContent ?? "";
-    expect(disclaimer).toContain("3D Builder is a fork of the open source project Layerling.");
+      const anchors = Array.from(container.querySelectorAll("a"));
+      expect(anchors.some((a) => /facebook/i.test(a.textContent ?? "") || /facebook\.com/i.test(a.href))).toBe(false);
+      const githubAnchor = anchors.find((a) => a.textContent?.trim() === "GitHub");
+      expect(githubAnchor?.getAttribute("href")).toBe("https://github.com/kshensley71");
+
+      if (variant === "dashboard") {
+        const disclaimer = container.querySelector(".dashboard-trademark")?.textContent ?? "";
+        expect(disclaimer).toContain("3D Builder is a fork of the open source project Layerling.");
+      }
+
+      act(() => root?.unmount());
+      root = null;
+      container.remove();
+    }
   });
 
   it("omits version-check and announcement boxes from page.tsx and places DashboardWelcome at the bottom", () => {
