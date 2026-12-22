@@ -5,7 +5,7 @@
         <img src="apps/web/public/assets/layerling/layerling-logo.svg" width="110" alt="layerling logo">
       </td>
       <td>
-        <h1 align="right">3D Builder</h1>
+        <h1 align="right">3D Craftsman</h1>
         <h3 align="right">Easy 3D CAD for 3D printing</h3>
         <p align="right">
           Drop a shape, cut a hole, round an edge, print it. In your browser, with no account and no CAD background.

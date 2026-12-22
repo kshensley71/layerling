@@ -1741,7 +1741,7 @@ export function SecondaryToolbar({
     });
     offerSpaceMouseDriverCommands({
       id: driverSketch ? NAVLIB_SET_SKETCH : NAVLIB_SET_EDITOR,
-      label: driverSketch ? t("editor.modeSketch") : "3D Builder",
+      label: driverSketch ? t("editor.modeSketch") : "3D Craftsman",
       categories,
     });
   }, [driverSketch, sketchActive, toolbarLanguage]);
@@ -1987,9 +1987,9 @@ export function SecondaryToolbar({
         {/* The brand, in the same corner as on the start page. Not a link:
             leaving the editor is not something to trigger by accident. */}
         <div className="toolbar-brand">
-          <img src={brandLogoSrc} alt="3D Builder" />
+          <img src={brandLogoSrc} alt="3D Craftsman" />
           <span className="toolbar-brand-text">
-            <span className="toolbar-brand-name">3D Builder</span>
+            <span className="toolbar-brand-name">3D Craftsman</span>
             <span className="toolbar-brand-tagline">{t("brand.tagline")}</span>
           </span>
         </div>

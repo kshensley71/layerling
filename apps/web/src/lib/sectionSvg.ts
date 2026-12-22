@@ -421,7 +421,7 @@ export function sectionSvgDocument(bodies: readonly SectionBody[], axis: Section
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${svgNumber(width)}mm" height="${svgNumber(height)}mm" viewBox="${svgNumber(viewU)} ${svgNumber(viewV)} ${svgNumber(width)} ${svgNumber(height)}">`,
     `  <title>${xmlEscape(title)}</title>`,
-    `  <desc>3D Builder section at ${sectionAxisLetter(axis)} = ${svgNumber(offset)} mm, seen from the ${face}, scale 1:1 in millimetres</desc>`,
+    `  <desc>3D Craftsman section at ${sectionAxisLetter(axis)} = ${svgNumber(offset)} mm, seen from the ${face}, scale 1:1 in millimetres</desc>`,
     ...paths,
     "</svg>",
     "",

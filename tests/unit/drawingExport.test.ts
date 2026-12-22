@@ -35,7 +35,7 @@ describe("automatic drawing export", () => {
     const drawing = generateDrawing([meshFromGeometry(new THREE.BoxGeometry(40, 20, 10))], "Test part");
     const labels = drawing.primitives.filter((p) => p.kind === "text");
     expect(labels.map((p) => p.text)).toEqual(expect.arrayContaining([
-      "1", "2", "3", "4", "3D BUILDER · ISO A4 · FIRST ANGLE", "Test part",
+      "1", "2", "3", "4", "3D CRAFTSMAN · ISO A4 · FIRST ANGLE", "Test part",
       "DRAWING / REVISION", "DRAWN BY / DATE", "SCALE", "DIMENSIONS IN", "SHEET", "1:1", "mm", "1 / 1",
     ]));
     expect(labels.some((p) => /^— \/ \d{4}-\d{2}-\d{2}$/.test(p.text))).toBe(true);
@@ -261,7 +261,7 @@ describe("automatic drawing export", () => {
     try {
       const drawing = generateDrawing([plateWithBores()], "Platte", drawingLabelsInLanguage());
       const texts = drawing.primitives.filter((p) => p.kind === "text").map((p) => p.text);
-      expect(texts).toEqual(expect.arrayContaining(["HINWEISE", "MAßSTAB", "BLATT", "Vorderansicht", "Durchmesser", "3D BUILDER · ISO A4 · ERSTWINKELPROJEKTION"]));
+      expect(texts).toEqual(expect.arrayContaining(["HINWEISE", "MAßSTAB", "BLATT", "Vorderansicht", "Durchmesser", "3D CRAFTSMAN · ISO A4 · ERSTWINKELPROJEKTION"]));
       expect(drawing.views.map((view) => view.id)).toEqual(["F", "T", "R"]);
       expect(drawing.views[0].name).toBe("Vorderansicht");
       expect(drawingToSvg(drawing)).toContain("MAßSTAB");

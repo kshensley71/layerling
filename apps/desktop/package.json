@@ -1,10 +1,10 @@
 {
-  "name": "3d-builder-desktop",
+  "name": "3d-craftsman-desktop",
   "version": "1.210.0",
   "private": true,
-  "description": "3D Builder - Self-contained 3D CAD for 3D printing",
-  "author": "3D Builder contributors",
-  "desktopName": "3d-builder.desktop",
+  "description": "3D Craftsman - Self-contained 3D CAD for 3D printing",
+  "author": "3D Craftsman contributors",
+  "desktopName": "3d-craftsman.desktop",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
@@ -16,8 +16,8 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "com.3dbuilder.app",
-    "productName": "3D Builder",
+    "appId": "com.3dcraftsman.app",
+    "productName": "3D Craftsman",
     "directories": {
       "output": "../../dist-desktop"
     },
@@ -39,7 +39,7 @@
     "fileAssociations": [
       {
         "ext": "lyl",
-        "name": "3D Builder Design",
+        "name": "3D Craftsman Design",
         "mimeType": "application/vnd.layerling.project+zip",
         "role": "Editor"
       },
@@ -57,7 +57,7 @@
       }
     ],
     "linux": {
-      "executableName": "3d-builder",
+      "executableName": "3d-craftsman",
       "syncDesktopName": true,
       "target": [
         {
@@ -76,14 +76,14 @@
       ],
       "desktop": {
         "entry": {
-          "Name": "3D Builder",
+          "Name": "3D Craftsman",
           "Comment": "Easy 3D CAD for 3D printing",
-          "StartupWMClass": "3D Builder"
+          "StartupWMClass": "3D Craftsman"
         }
       }
     },
     "appImage": {
-      "artifactName": "3D-Builder-${version}-${arch}.AppImage"
+      "artifactName": "3D-Craftsman-${version}-${arch}.AppImage"
     }
   }
 }

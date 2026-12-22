@@ -25,7 +25,7 @@ describe("audit gp2-02: static pages language lookup and crawler tags", () => {
       const doc = dom.window.document;
       expect(doc.documentElement.lang, protoKey).toBe("en");
       expect(doc.documentElement.dir, protoKey).toBe("ltr");
-      expect(doc.title, protoKey).toBe("Support 3D Builder");
+      expect(doc.title, protoKey).toBe("Support 3D Craftsman");
       expect((doc.getElementById("lang") as HTMLSelectElement).value, protoKey).toBe("en");
       expect(doc.getElementById("faqlink")?.getAttribute("href"), protoKey).toBe(
         "/guide/faq.html#how-is-layerling-built-and-what-does-it-cost",
@@ -39,7 +39,7 @@ describe("audit gp2-02: static pages language lookup and crawler tags", () => {
       const dom = runStaticPage("apps/web/public/logos.html", `?lang=${protoKey}`);
       const doc = dom.window.document;
       expect(doc.documentElement.lang, protoKey).toBe("en");
-      expect(doc.title, protoKey).toBe("3D Builder Logos & Brand Assets");
+      expect(doc.title, protoKey).toBe("3D Craftsman Logos & Brand Assets");
       expect((doc.getElementById("lang") as HTMLSelectElement).value, protoKey).toBe("en");
       dom.window.close();
     }

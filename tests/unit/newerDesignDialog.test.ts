@@ -40,8 +40,8 @@ describe("the warning about a design of a newer layerling", () => {
     const dialog = mount();
     expect(dialog()).toBeNull();
     act(() => warnOfNewerDesign("Gear", "99.0.0"));
-    expect(dialog()?.textContent).toContain("Gear (3D Builder 99.0.0)");
-    expect(dialog()?.textContent).toContain("3D Builder 1.0.0");
+    expect(dialog()?.textContent).toContain("Gear (3D Craftsman 99.0.0)");
+    expect(dialog()?.textContent).toContain("3D Craftsman 1.0.0");
     expect(dialog()?.textContent).toMatch(/lost for good/);
     // A click beside the window does not close it.
     act(() => dialog()!.click());
@@ -58,7 +58,7 @@ describe("the warning about a design of a newer layerling", () => {
       warnOfNewerDesign("Gear", "99.0.0");
       warnOfNewerDesign("Lid", "98.0.0");
     });
-    expect([...dialog()!.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["Gear (3D Builder 99.0.0)", "Lid (3D Builder 98.0.0)"]);
+    expect([...dialog()!.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["Gear (3D Craftsman 99.0.0)", "Lid (3D Craftsman 98.0.0)"]);
   });
 
   it("is given on every way a design comes in", () => {

@@ -32,7 +32,7 @@ describe("lean launch page layout and attribution", () => {
     const details = container.querySelector("details.dashboard-welcome") as HTMLDetailsElement | null;
     expect(details).not.toBeNull();
     expect(details!.open).toBe(false);
-    expect(container.querySelector(".dashboard-welcome-summary-title")?.textContent).toBe("Welcome to 3D Builder");
+    expect(container.querySelector(".dashboard-welcome-summary-title")?.textContent).toBe("Welcome to 3D Craftsman");
 
     act(() => {
       details!.open = true;
@@ -58,7 +58,7 @@ describe("lean launch page layout and attribution", () => {
 
       if (variant === "dashboard") {
         const disclaimer = container.querySelector(".dashboard-trademark")?.textContent ?? "";
-        expect(disclaimer).toContain("3D Builder is a fork of the open source project Layerling.");
+        expect(disclaimer).toContain("3D Craftsman is a fork of the open source project Layerling.");
       }
 
       act(() => root?.unmount());

@@ -37,8 +37,8 @@ import { STORAGE_STAND_IN_SCRIPT } from "@/lib/storageStandIn";
 import { TOOLBAR_SIZE_BOOT_SCRIPT } from "@/lib/toolbarSize";
 import { VIEW_CUBE_POSITION_BOOT_SCRIPT } from "@/lib/viewCubePosition";
 
-const NAME = "3D Builder";
-const TITLE = "3D Builder - Free 3D CAD for 3D printing in your browser";
+const NAME = "3D Craftsman";
+const TITLE = "3D Craftsman - Free 3D CAD for 3D printing in your browser";
 const DESCRIPTION = "Free 3D CAD in your browser, no account, easy for people coming from Tinkercad: fillets, chamfers, hollowing and threads. Export to STL, 3MF and STEP.";
 
 // Tells search engines what layerling is: a free web application, not an

@@ -519,7 +519,7 @@ function drawSheet(
   line([blockX, titleTop + 25], [width - MARGIN, titleTop + 25]);
   line([blockX + blockWidth / 2, titleTop + 14], [blockX + blockWidth / 2, titleTop + 25]);
   for (let column = 1; column < 3; column++) line([blockX + blockWidth * column / 3, titleTop + 25], [blockX + blockWidth * column / 3, height - MARGIN]);
-  text([blockX + 3, titleTop + 4], `3D BUILDER · ${paper ?? labels.customSheet} · ${labels.firstAngle}`, 2);
+  text([blockX + 3, titleTop + 4], `3D CRAFTSMAN · ${paper ?? labels.customSheet} · ${labels.firstAngle}`, 2);
   const displayChars = Array.from(title);
   const displayTitle = displayChars.length > 64 ? `${displayChars.slice(0, 61).join("")}...` : title;
   text([blockX + 3, titleTop + 10], displayTitle, Math.min(4, (blockWidth - 6) / Math.max(1, textWidth(displayTitle))));
@@ -554,7 +554,7 @@ export function drawingToSvg(drawing: GeneratedDrawing): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<svg xmlns="http://www.w3.org/2000/svg" width="${number(width)}mm" height="${number(height)}mm" viewBox="0 0 ${number(width)} ${number(height)}">`,
-    `<title>${xml(title)}</title><desc>3D Builder 1:1 dimensioned first-angle drawing</desc>`,
+    `<title>${xml(title)}</title><desc>3D Craftsman 1:1 dimensioned first-angle drawing</desc>`,
     '<rect width="100%" height="100%" fill="white"/>',
     ...primitives.map((p) => p.kind === "line"
       ? `<path d="M ${p.a.map(number).join(" ")} L ${p.b.map(number).join(" ")}" fill="none" stroke="black" stroke-width="${p.width}"${p.dash ? ` stroke-dasharray="${p.dash.join(" ")}"` : ""}/>`
@@ -660,7 +660,7 @@ export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint
     "<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>",
     `<< /Type /Pages /Kids [${sheets.map((_, index) => `${pageId(index)} 0 R`).join(" ")}] /Count ${sheets.length} >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-    `<< /Title ${pdfInfoText(drawing.title)} /Creator (3D Builder) >>`,
+    `<< /Title ${pdfInfoText(drawing.title)} /Creator (3D Craftsman) >>`,
     ...sheets.flatMap((sheet, index) => [
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(sheet.width)} ${n(sheet.height)}] /Resources << /Font << ${fonts} >> >> /Contents ${pageId(index) + 1} 0 R >>`,
       `<< /Length ${streams[index]!.length} >>\nstream\n${streams[index]}endstream`,

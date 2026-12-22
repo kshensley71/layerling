@@ -51,7 +51,7 @@ if (!template.includes("<!--MARKE-->")) {
 // Preserve full 64x64 viewBox so the rounded CAD grid tile renders cleanly beside the wordmark.
 const innerSvg = innerMatch[1].replace(/<title>[\s\S]*?<\/title>/gi, "").trim();
 const svg =
-  `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3D Builder">\n` +
+  `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3D Craftsman">\n` +
   `      ${innerSvg}\n    </svg>`;
 
 const work = mkdtempSync(join(tmpdir(), "layerling-card-"));

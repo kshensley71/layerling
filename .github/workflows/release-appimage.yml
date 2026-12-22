@@ -1,6 +1,6 @@
 name: Release AppImage
 
-# Builds the self-contained 3D Builder Linux AppImage and uploads it to the
+# Builds the self-contained 3D Craftsman Linux AppImage and uploads it to the
 # target GitHub release using GITHUB_TOKEN. Runs automatically when a release
 # is published, or manually via "Run workflow" for an existing release tag.
 

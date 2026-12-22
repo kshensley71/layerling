@@ -84,8 +84,8 @@ describe("Import window: From Tinkercad entry (Discussion #2644)", () => {
     expect(link!.querySelector(".import-external-link-icon")).not.toBeNull();
 
     const hint = link!.querySelector("small")?.textContent ?? "";
-    expect(hint).toContain("Open 3D Builder design");
-    expect(hint).toMatch(/not part of 3D Builder/i);
+    expect(hint).toContain("Open 3D Craftsman design");
+    expect(hint).toMatch(/not part of 3D Craftsman/i);
     expect(hint).toMatch(/not tested/i);
     expect(hint).toMatch(/no responsibility/i);
   });
@@ -99,8 +99,8 @@ describe("Import window: From Tinkercad entry (Discussion #2644)", () => {
     expect(link!.querySelector("strong")?.textContent).toContain("Von Tinkercad");
 
     const hint = link!.querySelector("small")?.textContent ?? "";
-    expect(hint).toContain("3D Builder-Entwurf öffnen");
-    expect(hint).toMatch(/gehört nicht zu 3D Builder/i);
+    expect(hint).toContain("3D Craftsman-Entwurf öffnen");
+    expect(hint).toMatch(/gehört nicht zu 3D Craftsman/i);
     expect(hint).toMatch(/nicht getestet/i);
     expect(hint).toMatch(/keine Verantwortung/i);
   });

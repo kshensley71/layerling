@@ -23,7 +23,19 @@ const {
   writeSlicerExportFile,
 } = require("./slicers.cjs");
 
-app.setName("3D Builder");
+app.setName("3D Craftsman");
+
+// Migrate existing userData (saved designs, settings, backup folder) from the prior
+// "3D Builder" name on first launch after upgrading, so no user data is lost.
+const legacyUserData = path.join(app.getPath("appData"), "3D Builder");
+const currentUserData = app.getPath("userData");
+if (legacyUserData !== currentUserData && fs.existsSync(legacyUserData) && !fs.existsSync(currentUserData)) {
+  try {
+    fs.renameSync(legacyUserData, currentUserData);
+  } catch {
+    app.setPath("userData", legacyUserData);
+  }
+}
 
 if (process.env.ELECTRON_DISABLE_GPU === "1") {
   app.disableHardwareAcceleration();
@@ -204,7 +216,7 @@ function buildMenu() {
             const res = await dialog.showOpenDialog(win || undefined, {
               properties: ["openFile"],
               filters: [
-                { name: "3D Builder & 3D Files", extensions: ["lyl", "skf", "stl", "3mf", "obj", "step", "stp", "svg"] },
+                { name: "3D Craftsman & 3D Files", extensions: ["lyl", "skf", "stl", "3mf", "obj", "step", "stp", "svg"] },
                 { name: "All Files", extensions: ["*"] },
               ],
             });
@@ -271,12 +283,12 @@ function buildMenu() {
       label: "Help",
       submenu: [
         {
-          label: "3D Builder User Guide",
+          label: "3D Craftsman User Guide",
           click: () => {
             const guideWin = new BrowserWindow({
               width: 1100,
               height: 780,
-              title: "3D Builder User Guide",
+              title: "3D Craftsman User Guide",
               icon: appIconPath(),
               autoHideMenuBar: true,
               webPreferences: {
@@ -332,7 +344,7 @@ function createMainWindow() {
     y: state.y,
     minWidth: 800,
     minHeight: 600,
-    title: "3D Builder",
+    title: "3D Craftsman",
     icon: appIconPath(),
     backgroundColor: "#fafaf9",
     autoHideMenuBar: true,
@@ -348,7 +360,7 @@ function createMainWindow() {
   attachWindowNavigationGuards(win);
   win.on("page-title-updated", (event) => {
     event.preventDefault();
-    win.setTitle("3D Builder");
+    win.setTitle("3D Craftsman");
   });
 
   win.on("close", () => saveWindowState(win));
@@ -548,7 +560,7 @@ function registerIpcHandlers() {
       defaultPath: folder.path,
       properties: ["openFile"],
       filters: [
-        { name: "3D Builder backup", extensions: ["zip", "lyl"] },
+        { name: "3D Craftsman backup", extensions: ["zip", "lyl"] },
         { name: "All Files", extensions: ["*"] },
       ],
     });

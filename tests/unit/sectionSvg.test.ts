@@ -118,7 +118,7 @@ describe("sectionSvgDocument", () => {
   it("names the cut with the letter the editor shows: a cut across the depth is Y", () => {
     const loops = sliceMeshContours(plateWithBore(), "z", 5);
     expect(sectionSvgDocument([{ name: "Platte", color: "#000", loops }], "z", 5, "Test")!.svg)
-      .toContain("<desc>3D Builder section at Y = 5 mm, seen from the front,");
+      .toContain("<desc>3D Craftsman section at Y = 5 mm, seen from the front,");
   });
 
   it("returns nothing when no body is cut", () => {

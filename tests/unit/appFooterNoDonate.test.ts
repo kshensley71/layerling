@@ -35,7 +35,7 @@ describe("AppFooter without Donate option or support notification", () => {
 
       expect(container.querySelector(".dashboard-legal-sponsor")).toBeNull();
       expect(container.querySelector(".support-nudge")).toBeNull();
-      expect(container.textContent).not.toMatch(/Donate|Enjoying 3D Builder/i);
+      expect(container.textContent).not.toMatch(/Donate|Enjoying 3D Craftsman/i);
 
       act(() => root?.unmount());
       root = null;

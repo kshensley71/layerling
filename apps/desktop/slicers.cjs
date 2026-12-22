@@ -253,7 +253,7 @@ function cleanChildEnv(baseEnv = process.env) {
 function sanitizeExportFileName(fileName) {
   const base = path.basename(typeof fileName === "string" ? fileName.trim() : "");
   const cleaned = base.replace(/[^A-Za-z0-9._ -]+/g, "_").replace(/^\.+/, "");
-  if (!cleaned) return "3D-Builder-model.3mf";
+  if (!cleaned) return "3D-Craftsman-model.3mf";
   return /\.(?:3mf|stl)$/i.test(cleaned) ? cleaned : `${cleaned}.3mf`;
 }
 
