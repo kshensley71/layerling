@@ -38,7 +38,7 @@ export function NewerDesignDialog({ designs, current, onClose }: { designs: read
         </header>
         <p>{t("newerDesign.body", { current })}</p>
         <ul className="backup-differs-names">
-          {designs.map((design, index) => <li key={`${index}-${design.name}`}>{design.name} (layerling {design.saved})</li>)}
+          {designs.map((design, index) => <li key={`${index}-${design.name}`}>{design.name} (3D Builder {design.saved})</li>)}
         </ul>
         <p id="newer-design-risk">{t("newerDesign.risk")}</p>
         <p>{t("newerDesign.advice")}</p>

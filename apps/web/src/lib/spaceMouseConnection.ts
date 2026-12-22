@@ -12,7 +12,7 @@ import { readSpaceMouseInvert, readSpaceMouseSpeed, SPACE_MOUSE_INVERT_EVENT, sp
  */
 
 /** The name 3DxWare lists the page under in its own settings, where its buttons are set. */
-const APP_NAME = "Layerling";
+const APP_NAME = "3D Builder";
 const RETRY_GAP_MS = 30_000;
 const INFO_TIMEOUT_MS = 3_000;
 // The info answer proves 3DxWare runs, so its handshake gets more time: a first start or a busy PC may take several seconds.

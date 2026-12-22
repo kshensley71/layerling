@@ -187,19 +187,18 @@ describe("guide footer", () => {
     const full = renderFooter({ language: "de", messages, version: "9.9.9", environment: { NEXT_PUBLIC_IMPRINT_URL: "/impressum.html", NEXT_PUBLIC_PRIVACY_URL: "/datenschutz.html", NEXT_PUBLIC_SPONSOR_URL: "https://example.org/spende" } });
     expect(full).toContain('href="/impressum.html">Impressum');
     expect(full).toContain('href="/datenschutz.html">Datenschutz');
-    expect(full).toContain("https://example.org/spende");
+    expect(full).not.toContain("https://example.org/spende");
     expect(full).toContain("v9.9.9");
     const bare = renderFooter({ language: "en", messages: await loadMessages("en"), version: "1.0.0", environment: {} });
     expect(bare).not.toMatch(/Imprint|Privacy|impressum/i);
     expect(bare).toContain("Discussions");
   });
 
-  it("links the project's support page by default and drops it when switched off", async () => {
+  it("omits donation links from the guide footer", async () => {
     const messages = await loadMessages("en");
     const byDefault = renderFooter({ language: "en", messages, version: "1.0.0", environment: {} });
-    expect(byDefault).toContain("https://layerling.com/support.html?lang=en");
-    const off = renderFooter({ language: "en", messages, version: "1.0.0", environment: { NEXT_PUBLIC_SUPPORT_HINT: "off" } });
-    expect(off).not.toContain("support.html");
+    expect(byDefault).not.toContain("support.html");
+    expect(byDefault).not.toContain("Donate");
   });
 });
 
@@ -207,16 +206,9 @@ describe("the donation link in a chapter", () => {
   const markdown = ["Free software.", "", "A [small donation](support:) helps."].join("\n");
   const render = (environment?: Record<string, string>) => renderBlocks(markdown, { language: "de", messages: {}, environment }).html;
 
-  it("leads to the project's support page, in the reader's language", () => {
-    expect(render()).toContain('href="https://layerling.com/support.html?lang=de"');
-  });
-
-  it("leads to an installation's own page where it has one", () => {
-    expect(render({ NEXT_PUBLIC_SPONSOR_URL: "https://example.org/give" })).toContain('href="https://example.org/give"');
-    expect(render({ NEXT_PUBLIC_SPONSOR_URL: "/support.html" })).toContain('href="/support.html?lang=de"');
-  });
-
-  it("is left out, with its paragraph, where the hint is switched off", () => {
+  it("omits donation paragraphs in guide chapters", () => {
+    expect(render()).toBe("<p>Free software.</p>");
+    expect(render({ NEXT_PUBLIC_SPONSOR_URL: "https://example.org/give" })).toBe("<p>Free software.</p>");
     expect(render({ NEXT_PUBLIC_SUPPORT_HINT: "off" })).toBe("<p>Free software.</p>");
   });
 });

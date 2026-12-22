@@ -5,17 +5,8 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { useEffect, useRef, useState } from "react";
 import { announcementInlines, SUPPORT_LINK_TARGET, type Announcement, type AnnouncementImage } from "@/lib/announcements";
 import { localizedText, t } from "@/lib/i18n";
-import { supportLink, type SupportSettings } from "@/lib/supportLink";
 import { useLanguage } from "@/lib/useLanguage";
 import { whatsNewBlocks } from "@/lib/whatsNew";
-
-// The same settings as the footer's support link, so an operator's own address
-// or switch applies here too.
-const SUPPORT_SETTINGS: SupportSettings = {
-  url: process.env.NEXT_PUBLIC_SPONSOR_URL,
-  label: process.env.NEXT_PUBLIC_SPONSOR_LABEL,
-  hint: process.env.NEXT_PUBLIC_SUPPORT_HINT,
-};
 
 /** One paragraph or list point, with its links; a support link without a support page stays plain text. */
 function Inlines({ text, supportHref }: { text: string; supportHref: string | null }) {
@@ -66,7 +57,6 @@ export function AnnouncementCard({ announcement, reveal = false, onClose }: { an
     if (reveal) cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [reveal]);
   const title = localizedText(announcement.title, language);
-  const support = supportLink(SUPPORT_SETTINGS, language);
   const blocks = whatsNewBlocks(localizedText(announcement.text, language));
   const image = announcement.image;
 
@@ -85,11 +75,11 @@ export function AnnouncementCard({ announcement, reveal = false, onClose }: { an
       <div className="whats-new-body announcement-body">
         {image ? <AnnouncementPicture image={image} alt={image.alt ? localizedText(image.alt, language) : title} /> : null}
         {blocks.map((block, index) => block.kind === "paragraph"
-          ? <p key={index}><Inlines text={block.text} supportHref={support?.href ?? null} /></p>
+          ? <p key={index}><Inlines text={block.text} supportHref={null} /></p>
           : (
             <ul key={index}>
               {block.items.map((item, itemIndex) => (
-                <li key={itemIndex}><Inlines text={item} supportHref={support?.href ?? null} /></li>
+                <li key={itemIndex}><Inlines text={item} supportHref={null} /></li>
               ))}
             </ul>
           ))}

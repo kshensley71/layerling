@@ -1667,7 +1667,7 @@ export function SecondaryToolbar({
     });
     offerSpaceMouseDriverCommands({
       id: driverSketch ? NAVLIB_SET_SKETCH : NAVLIB_SET_EDITOR,
-      label: driverSketch ? t("editor.modeSketch") : "Layerling",
+      label: driverSketch ? t("editor.modeSketch") : "3D Builder",
       categories,
     });
   }, [driverSketch, sketchActive, toolbarLanguage]);
@@ -1893,9 +1893,9 @@ export function SecondaryToolbar({
         {/* The brand, in the same corner as on the start page. Not a link:
             leaving the editor is not something to trigger by accident. */}
         <div className="toolbar-brand">
-          <img src={brandLogoSrc} alt="Layerling" />
+          <img src={brandLogoSrc} alt="3D Builder" />
           <span className="toolbar-brand-text">
-            <span className="toolbar-brand-name">layerling<span className="brand-tld">.com</span></span>
+            <span className="toolbar-brand-name">3D Builder</span>
             <span className="toolbar-brand-tagline">{t("brand.tagline")}</span>
           </span>
         </div>

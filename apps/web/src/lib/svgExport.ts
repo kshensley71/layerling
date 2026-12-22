@@ -46,7 +46,7 @@ function safeFillColor(value: string) {
   return /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d.,%\s/+-]+\))$/i.test(color) ? color : "#0098c7";
 }
 
-export function toSvgProjection(layers: ReadonlyArray<SvgProjectionLayer>, title = "Layerling design") {
+export function toSvgProjection(layers: ReadonlyArray<SvgProjectionLayer>, title = "3D Builder design") {
   const cleanLayers = layers.flatMap((layer) => {
     const polygons = layer.polygons.filter(
       (polygon) => polygon.length >= 3 && polygon.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)),
@@ -82,7 +82,7 @@ export function toSvgProjection(layers: ReadonlyArray<SvgProjectionLayer>, title
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${svgNumber(width)}mm" height="${svgNumber(height)}mm" viewBox="${svgNumber(minX)} ${svgNumber(minY)} ${svgNumber(width)} ${svgNumber(height)}">`,
     `  <title>${xmlEscape(title)}</title>`,
-    "  <desc>Top-view vector projection exported by Layerling</desc>",
+    "  <desc>Top-view vector projection exported by 3D Builder</desc>",
     ...body,
     "</svg>",
   ].join("\n");
@@ -432,7 +432,7 @@ function chainSegments(segments: ReadonlyArray<readonly [DrawingPoint, DrawingPo
  * where a silhouette would only show the outline. In millimetres at 1:1, the plate's x and z as in
  * the silhouette export. Throws where the drawing projection does (too many triangles or edges).
  */
-export function toSvgTopEdges(bodies: ReadonlyArray<SvgEdgeBody>, title = "Layerling design") {
+export function toSvgTopEdges(bodies: ReadonlyArray<SvgEdgeBody>, title = "3D Builder design") {
   const projection = projectDrawingMeshes(bodies.map((body) => body.mesh), TOP_VIEW, true);
   const [centerX, centerY] = projection.center;
   // Back from the drawing's centred coordinates to the plate's: x stays, the page's y is the plate's z.
@@ -471,7 +471,7 @@ export function toSvgTopEdges(bodies: ReadonlyArray<SvgEdgeBody>, title = "Layer
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${svgNumber(width)}mm" height="${svgNumber(height)}mm" viewBox="${svgNumber(minX)} ${svgNumber(minY)} ${svgNumber(width)} ${svgNumber(height)}">`,
     `  <title>${xmlEscape(title)}</title>`,
-    "  <desc>Top view of the visible edges exported by Layerling</desc>",
+    "  <desc>Top view of the visible edges exported by 3D Builder</desc>",
     ...body,
     "</svg>",
   ].join("\n");
@@ -491,7 +491,7 @@ export type SvgViewLines = "edges" | "hidden" | "outline" | "mesh";
  * design on one side of them: the outer contour and what one sees through openings, "mesh" every triangle edge one
  * can see, thinner. Throws where the drawing projection does (too many triangles or edges).
  */
-export function toSvgViewEdges(bodies: ReadonlyArray<SvgEdgeBody>, camera: [number, number, number, number], lines: SvgViewLines = "edges", title = "Layerling design") {
+export function toSvgViewEdges(bodies: ReadonlyArray<SvgEdgeBody>, camera: [number, number, number, number], lines: SvgViewLines = "edges", title = "3D Builder design") {
   const projection = projectDrawingMeshes(bodies.map((body) => body.mesh), { camera }, lines === "outline", lines === "mesh");
   const seen = bodies.map(() => [] as Array<readonly [DrawingPoint, DrawingPoint]>);
   const behind = bodies.map(() => [] as Array<readonly [DrawingPoint, DrawingPoint]>);
@@ -530,7 +530,7 @@ export function toSvgViewEdges(bodies: ReadonlyArray<SvgEdgeBody>, camera: [numb
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${svgNumber(width)}mm" height="${svgNumber(height)}mm" viewBox="${svgNumber(minX)} ${svgNumber(minY)} ${svgNumber(width)} ${svgNumber(height)}">`,
     `  <title>${xmlEscape(title)}</title>`,
-    `  <desc>The current view as lines (${lines}), exported by Layerling</desc>`,
+    `  <desc>The current view as lines (${lines}), exported by 3D Builder</desc>`,
     ...paths,
     "</svg>",
   ].join("\n");

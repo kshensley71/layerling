@@ -61,7 +61,7 @@ const bottom = Math.max(...motif.map((rect) => value(rect, "y") + value(rect, "h
 
 const svg =
   `<svg viewBox="${left} ${top} ${right - left} ${bottom - top}" xmlns="http://www.w3.org/2000/svg"` +
-  ` role="img" aria-label="Layerling">\n` +
+  ` role="img" aria-label="3D Builder">\n` +
   motif.map((rect) => `      ${rect}`).join("\n") +
   "\n    </svg>";
 

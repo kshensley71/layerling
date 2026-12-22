@@ -684,7 +684,7 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   crackRecess: 0.3,
   patternPart: false,
   patternColor: "",
-  textContent: "Layerling",
+  textContent: "3D Builder",
   textFont: "Multilanguage",
   textSize: 10,
   textVertical: false,

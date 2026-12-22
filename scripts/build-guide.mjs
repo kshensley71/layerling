@@ -70,16 +70,10 @@ export const PRINT_ALL_PAGE = "print-all.html";
 const SOURCE_CODE = "https://github.com/henmedia/layerling";
 
 /**
- * Where this installation's donation links lead, or "" when it has none. Same rule as the program: an address of the
- * operator's own wins, otherwise the project's support page, unless NEXT_PUBLIC_SUPPORT_HINT=off. The project's page
- * and a page of the installation's own are told the language.
+ * Donation links are disabled in the guide footer and chapters.
  */
-export function supportUrl(environment, language) {
-  const own = environment.NEXT_PUBLIC_SPONSOR_URL?.trim();
-  const off = environment.NEXT_PUBLIC_SUPPORT_HINT?.trim().toLowerCase() === "off";
-  const url = own || (off ? "" : "https://layerling.com/support.html");
-  if (!url || (own && !url.startsWith("/"))) return url;
-  return `${url}${url.includes("?") ? "&" : "?"}lang=${language}`;
+export function supportUrl(_environment, _language) {
+  return "";
 }
 
 /**
@@ -1075,7 +1069,7 @@ function pageShell({ language, title, description, path, alternates, chapters, c
   </head>
   <body${bodyClass ? ` class="${bodyClass}"` : ""}>
     <header class="bar"><div class="bar-inner">
-      <a class="brand" href="/${strings.dir}/index.html"><img src="/assets/layerling/layerling-logo.svg" alt=""><span class="brand-text"><b>layerling</b><span class="brand-note">${escapeHtml(strings.home)}</span></span></a>
+      <a class="brand" href="/${strings.dir}/index.html"><img src="/assets/layerling/layerling-logo.svg" alt=""><span class="brand-text"><b>3D Builder</b><span class="brand-note">${escapeHtml(strings.home)}</span></span></a>
       ${searchForm(strings, language)}
       ${languageMenu(languageLinks, language, strings)}
       <a class="button" id="open-editor" href="/">${escapeHtml(strings.openEditor)}</a>

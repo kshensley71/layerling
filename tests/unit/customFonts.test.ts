@@ -331,7 +331,7 @@ describe("fonts of one's own", () => {
       body({ surfaceTexture: { pattern: "text", textFont: typeface.id }, surfaceTextureLayers: { layer: texture } } as unknown as Partial<WorkplaneShape>),
       body({ id: "c", surfaceTexture: { ...texture, pattern: "grooves" }, surfaceTextureLayers: [null, { ...texture, textContent: 5 }] } as unknown as Partial<WorkplaneShape>),
     ];
-    expect((await exported(handWritten)).glyphs).toEqual([keptWith()]);
+    expect((await exported(handWritten)).glyphs).toEqual([keptWith("3")]);
     // Each design alone, opened on a computer without the font, draws as with the whole font. With Sans's letters standing
     // in, a back's letters were 3.53 instead of 4 mm tall, the upright column 1.82 instead of 1.93 mm wide and the kerned
     // text 29.17 instead of 28.83 mm wide; the text stuck on kept no letters and came out in Multilanguage.
