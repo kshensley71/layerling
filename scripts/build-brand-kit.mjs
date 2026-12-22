@@ -23,17 +23,26 @@ if (!browser) {
 
 const logoSvgPath = join(assetsDir, "layerling-logo.svg");
 const logoSvg = readFileSync(logoSvgPath, "utf8");
-const rects = [...logoSvg.matchAll(/<rect\b[^>]*\/>/g)].map((m) => m[0]);
-if (rects.length === 0) {
-  console.error(`[brand-kit] Keine <rect>-Elemente in ${logoSvgPath} gefunden.`);
+const innerMatch = /<svg\b[^>]*>([\s\S]*?)<\/svg>/i.exec(logoSvg);
+if (!innerMatch) {
+  console.error(`[brand-kit] Ungueltiges SVG in ${logoSvgPath}.`);
+  process.exit(1);
+}
+const strippedInner = innerMatch[1].replace(/<title>[\s\S]*?<\/title>/gi, "").trim();
+const defsMatch = /<defs>([\s\S]*?)<\/defs>/i.exec(strippedInner);
+const defsContent = defsMatch ? defsMatch[1].trim() : "";
+const markBody = strippedInner.replace(/<defs>[\s\S]*?<\/defs>/i, "").trim();
+if (!markBody) {
+  console.error(`[brand-kit] Kein Marken-Inhalt in ${logoSvgPath} gefunden.`);
   process.exit(1);
 }
 
 function buildWordmarkSvg(textColor) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 365 80" width="365" height="80" role="img" aria-label="3D Builder">
   <title>3D Builder</title>
+  ${defsContent ? `<defs>\n    ${defsContent}\n  </defs>` : ""}
   <g transform="translate(8 8)">
-    ${rects.join("\n    ")}
+    ${markBody}
   </g>
   <text x="84" y="55" font-family="'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" letter-spacing="-1.4"><tspan font-size="48" fill="${textColor}">3D Builder</tspan></text>
 </svg>
@@ -124,10 +133,10 @@ Included files:
 - layerling-icon-512.png        App icon on solid dark tile (512x512 PNG)
 
 Brand colors:
-- Top layer (yellow):    #ffc93c
-- Middle layer (orange): #ff9e2c
-- Bottom layer (coral):  #ff5a47
-- Base (dark brown):     #4a2c07
+- Top face (sky blue):   #bae6fd -> #38bdf8
+- Left face (azure):     #3b82f6 -> #1d4ed8
+- Right face (navy):     #1e40af -> #172554
+- Grid tile (dark):      #13203b -> #091124
 - Wordmark (light bg):   #231a11
 - Wordmark (dark bg):    #fafaf9
 

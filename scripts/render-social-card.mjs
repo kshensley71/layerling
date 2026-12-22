@@ -36,13 +36,9 @@ if (!browser) {
 // keinen hellen Grund unter sich hat.
 const iconPath = resolve(repositoryRoot, "apps/web/public/assets/layerling/layerling-logo.svg");
 const icon = readFileSync(iconPath, "utf8");
-const viewBox = /viewBox="0 0 (\d+) (\d+)"/.exec(icon);
-const motif = [...icon.matchAll(/<rect\b[^>]*\/>/g)].map((match) => match[0]);
-if (!viewBox || motif.length === 0) {
-  console.error(
-    `[social-card] ${iconPath} sieht anders aus als erwartet: ` +
-      `${motif.length} Rechtecke, viewBox ${viewBox ? "da" : "fehlt"}.`,
-  );
+const innerMatch = /<svg\b[^>]*>([\s\S]*?)<\/svg>/i.exec(icon);
+if (!innerMatch) {
+  console.error(`[social-card] ${iconPath} enthaelt kein gueltiges <svg>.`);
   process.exit(1);
 }
 
@@ -51,19 +47,12 @@ if (!template.includes("<!--MARKE-->")) {
   console.error("[social-card] Die Vorlage hat keinen Platzhalter <!--MARKE--> mehr.");
   process.exit(1);
 }
-// Eng um das Zeichen herum zuschneiden. Im SVG laesst es ringsum Luft, und auf
-// der Karte waere das unsichtbarer Rand, der die Zeile aus der Mitte schoebe.
-const value = (rect, name) => Number(new RegExp(`\\b${name}="([^"]*)"`).exec(rect)[1]);
-const left = Math.min(...motif.map((rect) => value(rect, "x")));
-const top = Math.min(...motif.map((rect) => value(rect, "y")));
-const right = Math.max(...motif.map((rect) => value(rect, "x") + value(rect, "width")));
-const bottom = Math.max(...motif.map((rect) => value(rect, "y") + value(rect, "height")));
 
+// Preserve full 64x64 viewBox so the rounded CAD grid tile renders cleanly beside the wordmark.
+const innerSvg = innerMatch[1].replace(/<title>[\s\S]*?<\/title>/gi, "").trim();
 const svg =
-  `<svg viewBox="${left} ${top} ${right - left} ${bottom - top}" xmlns="http://www.w3.org/2000/svg"` +
-  ` role="img" aria-label="3D Builder">\n` +
-  motif.map((rect) => `      ${rect}`).join("\n") +
-  "\n    </svg>";
+  `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3D Builder">\n` +
+  `      ${innerSvg}\n    </svg>`;
 
 const work = mkdtempSync(join(tmpdir(), "layerling-card-"));
 const page = join(work, "card.html");
