@@ -4,6 +4,28 @@ import type { LylFileHandle } from "@/lib/lylFileAccess";
  * Native desktop bridge exposed by apps/desktop/preload.cjs when running inside
  * the self-contained Electron AppImage. Absent in ordinary browsers.
  */
+export interface DesktopBackupFolderInfo {
+  readonly path: string;
+  readonly name: string;
+}
+
+export interface DesktopBackupStat {
+  readonly exists: boolean;
+  readonly size?: number;
+  readonly lastModified?: number;
+}
+
+export interface DesktopBackupReadResult {
+  readonly name: string;
+  readonly size: number;
+  readonly lastModified: number;
+  readonly bytes: Uint8Array;
+}
+
+export type DesktopPickBackupResult =
+  | { readonly status: "unavailable" | "cancelled" }
+  | { readonly status: "picked"; readonly file: LylFileHandle };
+
 export interface DesktopBridge {
   readonly isDesktop: true;
   readonly platform: string;
@@ -11,6 +33,15 @@ export interface DesktopBridge {
   showOpenFilePicker(options?: Record<string, unknown>): Promise<LylFileHandle[]>;
   onOpenFiles(listener: (handles: LylFileHandle[]) => void): () => void;
   openExternal?(url: string): Promise<void>;
+  getBackupFolder?(): Promise<DesktopBackupFolderInfo | null>;
+  chooseBackupFolder?(options?: { suggestedName?: string }): Promise<DesktopBackupFolderInfo | null>;
+  forgetBackupFolder?(): Promise<void>;
+  listBackupFolder?(): Promise<string[]>;
+  statBackupFile?(fileName: string): Promise<DesktopBackupStat>;
+  readBackupFile?(fileName: string): Promise<DesktopBackupReadResult>;
+  writeBackupFile?(fileName: string, bytes: Uint8Array): Promise<{ size: number; lastModified: number }>;
+  removeBackupFile?(fileName: string): Promise<void>;
+  pickBackupFile?(): Promise<DesktopPickBackupResult>;
 }
 
 interface DesktopWindow {

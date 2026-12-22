@@ -6,6 +6,16 @@ import { createRequire } from "node:module";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runsOnThisComputer } from "@/lib/appUpdate";
 import { isDesktopApp } from "@/lib/desktopBridge";
+import {
+  allowBackupFolder,
+  allowBackupFolderForSave,
+  backupFolderState,
+  backupFolderSupported,
+  chooseBackupFolder,
+  forgetBackupFolder,
+  pickBackupFromFolder,
+  writeFullBackupIntoFolder,
+} from "@/lib/fileBackups";
 import { lylFileAccessSupported, onLylFilesLaunched, type LylFileHandle } from "@/lib/lylFileAccess";
 import { offlineAvailable } from "@/lib/offlineSupport";
 
@@ -18,6 +28,19 @@ const { APP_ORIGIN, mimeTypeForPath, resolveAppAssetPath } = require("../../apps
 const { extractLaunchFiles, isLaunchableFile } = require("../../apps/desktop/file-args.cjs") as {
   extractLaunchFiles: (argv: string[], cwd?: string, isPackaged?: boolean) => string[];
   isLaunchableFile: (filePath: string) => boolean;
+};
+const {
+  readBackupFolderConfig,
+  resolveBackupChildPath,
+  resolveExistingBackupDir,
+  suggestBackupFolderDefaultPath,
+  writeBackupFolderConfig,
+} = require("../../apps/desktop/backup-folder.cjs") as {
+  readBackupFolderConfig: (configFile: string) => string | null;
+  resolveBackupChildPath: (backupDir: string, fileName: string) => string;
+  resolveExistingBackupDir: (configFile: string) => { path: string; name: string } | null;
+  suggestBackupFolderDefaultPath: (suggestedName: string, baseDirs: string[], fallbackDir: string) => string;
+  writeBackupFolderConfig: (configFile: string, dirPath: string | null) => { path: string; name: string } | null;
 };
 
 describe("desktop AppImage protocol and file argument helpers", () => {
@@ -111,5 +134,91 @@ describe("desktop AppImage protocol and file argument helpers", () => {
     expect(received[0].handle).toBe(fakeHandle);
     stop?.();
     expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it("persists backup folder config safely and blocks traversal outside the backup folder", () => {
+    const root = tempDir();
+    const configFile = path.join(root, "userData", "backup-folder.json");
+    const projectsDir = path.join(root, "Projects");
+    mkdirSync(projectsDir, { recursive: true });
+
+    expect(readBackupFolderConfig(configFile)).toBeNull();
+    expect(resolveExistingBackupDir(configFile)).toBeNull();
+
+    expect(writeBackupFolderConfig(configFile, projectsDir)).toEqual({ path: projectsDir, name: "Projects" });
+    expect(resolveExistingBackupDir(configFile)).toEqual({ path: projectsDir, name: "Projects" });
+    expect(suggestBackupFolderDefaultPath("Projects", [root], path.join(root, "Documents"))).toBe(projectsDir);
+    expect(suggestBackupFolderDefaultPath("../etc", [root], path.join(root, "Documents"))).toBe(path.join(root, "Documents"));
+
+    expect(resolveBackupChildPath(projectsDir, "layerling-backup-2026-12-22.zip")).toBe(
+      path.join(projectsDir, "layerling-backup-2026-12-22.zip"),
+    );
+    expect(() => resolveBackupChildPath(projectsDir, "../secret.txt")).toThrow();
+    expect(() => resolveBackupChildPath(projectsDir, "sub/file.zip")).toThrow();
+    expect(() => resolveBackupChildPath(projectsDir, "..")).toThrow();
+
+    writeBackupFolderConfig(configFile, null);
+    expect(resolveExistingBackupDir(configFile)).toBeNull();
+  });
+
+  it("keeps desktop backup folder granted across launches and writes backups without re-prompting", async () => {
+    const files = new Map<string, Uint8Array>();
+    let storedDir: { path: string; name: string } | null = null;
+    const restoredFile = new File(["zip-content"], "layerling-backup-2026-12-22-10-00.zip");
+    const restoredHandle: LylFileHandle = {
+      name: restoredFile.name,
+      getFile: async () => restoredFile,
+      createWritable: async () => ({ write: async () => {}, close: async () => {}, abort: async () => {} }),
+    };
+
+    (window as unknown as { desktop3DBuilder: unknown }).desktop3DBuilder = {
+      isDesktop: true,
+      platform: "linux",
+      showSaveFilePicker: vi.fn(),
+      showOpenFilePicker: vi.fn(),
+      onOpenFiles: () => () => {},
+      getBackupFolder: vi.fn(async () => storedDir),
+      chooseBackupFolder: vi.fn(async () => {
+        storedDir = { path: "/home/user/Projects", name: "Projects" };
+        return storedDir;
+      }),
+      forgetBackupFolder: vi.fn(async () => {
+        storedDir = null;
+      }),
+      listBackupFolder: vi.fn(async () => [...files.keys()]),
+      statBackupFile: vi.fn(async (name: string) => {
+        const bytes = files.get(name);
+        return bytes ? { exists: true, size: bytes.byteLength, lastModified: 1 } : { exists: false };
+      }),
+      readBackupFile: vi.fn(async (name: string) => {
+        const bytes = files.get(name)!;
+        return { name, size: bytes.byteLength, lastModified: 1, bytes };
+      }),
+      writeBackupFile: vi.fn(async (name: string, bytes: Uint8Array) => {
+        files.set(name, new Uint8Array(bytes));
+        return { size: bytes.byteLength, lastModified: 1 };
+      }),
+      removeBackupFile: vi.fn(async (name: string) => {
+        files.delete(name);
+      }),
+      pickBackupFile: vi.fn(async () => ({ status: "picked", file: restoredHandle })),
+    };
+
+    expect(backupFolderSupported()).toBe(true);
+    expect(await backupFolderState()).toBeNull();
+
+    expect(await chooseBackupFolder()).toBe("Projects");
+    expect(await backupFolderState()).toEqual({ name: "Projects", permission: "granted" });
+    expect(await allowBackupFolder()).toBe(true);
+    expect(await allowBackupFolderForSave()).toBe("allowed");
+
+    const outcome = await writeFullBackupIntoFolder(new Blob(["backup-zip-bytes"]), new Date(2026, 11, 22, 9, 0, 0));
+    expect(outcome).toBe("written");
+    expect(files.size).toBe(1);
+
+    expect(await pickBackupFromFolder()).toBe(restoredFile);
+
+    await forgetBackupFolder();
+    expect(await backupFolderState()).toBeNull();
   });
 });

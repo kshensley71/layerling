@@ -26,6 +26,7 @@
       "preload.cjs",
       "protocol.cjs",
       "file-args.cjs",
+      "backup-folder.cjs",
       "package.json"
     ],
     "extraResources": [

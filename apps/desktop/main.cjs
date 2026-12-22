@@ -7,6 +7,12 @@ const { Readable } = require("node:stream");
 const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, shell } = require("electron");
 const { APP_ORIGIN, APP_SCHEME, mimeTypeForPath, resolveAppAssetPath } = require("./protocol.cjs");
 const { extractLaunchFiles } = require("./file-args.cjs");
+const {
+  resolveBackupChildPath,
+  resolveExistingBackupDir,
+  suggestBackupFolderDefaultPath,
+  writeBackupFolderConfig,
+} = require("./backup-folder.cjs");
 
 app.setName("3D Builder");
 
@@ -416,6 +422,111 @@ function registerIpcHandlers() {
 
   ipcMain.handle("desktop:open-external", (_event, url) => {
     if (typeof url === "string") openExternalSafe(url);
+  });
+
+  const backupConfigFile = () => path.join(app.getPath("userData"), "backup-folder.json");
+  const requireBackupDir = () => {
+    const folder = resolveExistingBackupDir(backupConfigFile());
+    if (!folder) throw new Error("Backup folder is not configured");
+    return folder.path;
+  };
+
+  ipcMain.handle("desktop:get-backup-folder", () => {
+    return resolveExistingBackupDir(backupConfigFile());
+  });
+
+  ipcMain.handle("desktop:choose-backup-folder", async (event, options = {}) => {
+    const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
+    const current = resolveExistingBackupDir(backupConfigFile());
+    const suggestedName = typeof options?.suggestedName === "string" ? options.suggestedName : "";
+    const defaultPath = current?.path || suggestBackupFolderDefaultPath(
+      suggestedName,
+      [app.getPath("home"), app.getPath("documents"), app.getPath("desktop")],
+      app.getPath("documents"),
+    );
+    const res = await dialog.showOpenDialog(win || undefined, {
+      defaultPath,
+      properties: ["openDirectory", "createDirectory"],
+    });
+    if (res.canceled || res.filePaths.length === 0) return null;
+    return writeBackupFolderConfig(backupConfigFile(), res.filePaths[0]);
+  });
+
+  ipcMain.handle("desktop:forget-backup-folder", () => {
+    writeBackupFolderConfig(backupConfigFile(), null);
+  });
+
+  ipcMain.handle("desktop:backup-list", async () => {
+    const dir = requireBackupDir();
+    const entries = await fsp.readdir(dir, { withFileTypes: true });
+    return entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
+  });
+
+  ipcMain.handle("desktop:backup-stat", async (_event, fileName) => {
+    const target = resolveBackupChildPath(requireBackupDir(), fileName);
+    try {
+      const stat = await fsp.stat(target);
+      if (!stat.isFile()) return { exists: false };
+      return { exists: true, size: stat.size, lastModified: stat.mtimeMs };
+    } catch (error) {
+      if (error && error.code === "ENOENT") return { exists: false };
+      throw error;
+    }
+  });
+
+  ipcMain.handle("desktop:backup-read", async (_event, fileName) => {
+    const target = resolveBackupChildPath(requireBackupDir(), fileName);
+    const [stat, buffer] = await Promise.all([fsp.stat(target), fsp.readFile(target)]);
+    return {
+      name: path.basename(target),
+      size: stat.size,
+      lastModified: stat.mtimeMs,
+      bytes: new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength),
+    };
+  });
+
+  ipcMain.handle("desktop:backup-write", async (_event, payload) => {
+    const target = resolveBackupChildPath(requireBackupDir(), payload?.fileName);
+    const bytes = payload?.bytes instanceof Uint8Array
+      ? payload.bytes
+      : Buffer.isBuffer(payload?.bytes)
+        ? payload.bytes
+        : new Uint8Array(payload?.bytes || []);
+    const tempPath = `${target}.tmp-${process.pid}-${Date.now()}`;
+    try {
+      await fsp.writeFile(tempPath, bytes);
+      await fsp.rename(tempPath, target);
+    } catch {
+      await fsp.unlink(tempPath).catch(() => undefined);
+      await fsp.writeFile(target, bytes);
+    }
+    const stat = await fsp.stat(target);
+    return { size: stat.size, lastModified: stat.mtimeMs };
+  });
+
+  ipcMain.handle("desktop:backup-remove", async (_event, fileName) => {
+    const target = resolveBackupChildPath(requireBackupDir(), fileName);
+    try {
+      await fsp.unlink(target);
+    } catch (error) {
+      if (!error || error.code !== "ENOENT") throw error;
+    }
+  });
+
+  ipcMain.handle("desktop:pick-backup-file", async (event) => {
+    const folder = resolveExistingBackupDir(backupConfigFile());
+    if (!folder) return { status: "unavailable" };
+    const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
+    const res = await dialog.showOpenDialog(win || undefined, {
+      defaultPath: folder.path,
+      properties: ["openFile"],
+      filters: [
+        { name: "3D Builder backup", extensions: ["zip", "lyl"] },
+        { name: "All Files", extensions: ["*"] },
+      ],
+    });
+    if (res.canceled || res.filePaths.length === 0) return { status: "cancelled" };
+    return { status: "picked", file: registerAllowedFile(res.filePaths[0]) };
   });
 }
 

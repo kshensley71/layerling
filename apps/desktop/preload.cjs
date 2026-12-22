@@ -103,4 +103,35 @@ contextBridge.exposeInMainWorld("desktop3DBuilder", {
   openExternal(url) {
     return ipcRenderer.invoke("desktop:open-external", url);
   },
+  getBackupFolder() {
+    return ipcRenderer.invoke("desktop:get-backup-folder");
+  },
+  chooseBackupFolder(options = {}) {
+    return ipcRenderer.invoke("desktop:choose-backup-folder", options);
+  },
+  forgetBackupFolder() {
+    return ipcRenderer.invoke("desktop:forget-backup-folder");
+  },
+  listBackupFolder() {
+    return ipcRenderer.invoke("desktop:backup-list");
+  },
+  statBackupFile(fileName) {
+    return ipcRenderer.invoke("desktop:backup-stat", fileName);
+  },
+  readBackupFile(fileName) {
+    return ipcRenderer.invoke("desktop:backup-read", fileName);
+  },
+  writeBackupFile(fileName, bytes) {
+    return ipcRenderer.invoke("desktop:backup-write", { fileName, bytes });
+  },
+  removeBackupFile(fileName) {
+    return ipcRenderer.invoke("desktop:backup-remove", fileName);
+  },
+  async pickBackupFile() {
+    const result = await ipcRenderer.invoke("desktop:pick-backup-file");
+    if (!result || result.status !== "picked" || !result.file) {
+      return { status: result?.status === "cancelled" ? "cancelled" : "unavailable" };
+    }
+    return { status: "picked", file: createDesktopFileHandle(result.file) };
+  },
 });

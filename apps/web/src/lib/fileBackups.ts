@@ -24,6 +24,7 @@ import {
   type FileBackupMeta,
   type FileBackupSettings,
 } from "@/lib/fileBackupRules";
+import { getDesktopBridge, type DesktopBackupFolderInfo, type DesktopBridge } from "@/lib/desktopBridge";
 import { LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 import { FILE_STUCK_MS, fileStuckMs, isPickerCancelled, withinTime, type LylFileHandle } from "@/lib/lylFileAccess";
 import { rememberFolderBackup } from "@/lib/backupState";
@@ -420,15 +421,158 @@ export type DirectoryHandle = {
 type DirectoryPickerWindow = { showDirectoryPicker?: (options: Record<string, unknown>) => Promise<DirectoryHandle> };
 
 export function backupFolderSupported() {
+  if (getDesktopBridge()?.chooseBackupFolder) return true;
   return typeof window !== "undefined" && typeof (window as DirectoryPickerWindow).showDirectoryPicker === "function";
 }
 
-async function storedFolder(): Promise<DirectoryHandle | null> {
+function desktopBackupDirectoryHandle(bridge: DesktopBridge, info: DesktopBackupFolderInfo): DirectoryHandle {
+  const createFileHandle = (fileName: string): LylFileHandle => ({
+    get name() {
+      return fileName;
+    },
+    async getFile() {
+      const stat = await bridge.statBackupFile!(fileName);
+      if (!stat.exists) throw new DOMException("File not found", "NotFoundError");
+      let cachedBytes: Uint8Array | null = null;
+      const loadBytes = async (): Promise<Uint8Array> => {
+        if (cachedBytes) return cachedBytes;
+        const data = await bridge.readBackupFile!(fileName);
+        cachedBytes = data.bytes instanceof Uint8Array ? data.bytes : new Uint8Array(data.bytes);
+        return cachedBytes;
+      };
+      return {
+        name: fileName,
+        size: stat.size ?? 0,
+        lastModified: stat.lastModified ?? 0,
+        type: "",
+        webkitRelativePath: "",
+        async arrayBuffer() {
+          const bytes = await loadBytes();
+          return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+        },
+        async bytes() {
+          return loadBytes();
+        },
+        async text() {
+          return new TextDecoder().decode(await loadBytes());
+        },
+        slice(start?: number, end?: number, contentType?: string) {
+          return new Blob([], { type: contentType }).slice(start, end, contentType);
+        },
+        stream() {
+          return new ReadableStream({
+            async start(controller) {
+              controller.enqueue(await loadBytes());
+              controller.close();
+            },
+          });
+        },
+      } as unknown as File;
+    },
+    async createWritable() {
+      const chunks: Uint8Array[] = [];
+      let closed = false;
+      let aborted = false;
+      return {
+        async write(data: Blob | ArrayBuffer | Uint8Array) {
+          if (closed || aborted) throw new Error("Writable stream is already closed");
+          if (data instanceof Blob) {
+            chunks.push(new Uint8Array(await data.arrayBuffer()));
+          } else if (data instanceof ArrayBuffer) {
+            chunks.push(new Uint8Array(data));
+          } else if (ArrayBuffer.isView(data)) {
+            chunks.push(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+          } else {
+            throw new TypeError("Unsupported writable chunk type");
+          }
+        },
+        async close() {
+          if (closed || aborted) return;
+          closed = true;
+          let total = 0;
+          for (const part of chunks) total += part.byteLength;
+          const combined = new Uint8Array(total);
+          let offset = 0;
+          for (const part of chunks) {
+            combined.set(part, offset);
+            offset += part.byteLength;
+          }
+          await bridge.writeBackupFile!(fileName, combined);
+        },
+        async abort() {
+          aborted = true;
+          chunks.length = 0;
+        },
+      };
+    },
+    async queryPermission() {
+      return "granted";
+    },
+    async requestPermission() {
+      return "granted";
+    },
+  });
+
+  return {
+    get name() {
+      return info.name;
+    },
+    async getFileHandle(fileName: string, options?: { create?: boolean }) {
+      if (!options?.create) {
+        const stat = await bridge.statBackupFile!(fileName);
+        if (!stat.exists) throw new DOMException("File not found", "NotFoundError");
+      }
+      return createFileHandle(fileName);
+    },
+    async removeEntry(fileName: string) {
+      await bridge.removeBackupFile!(fileName);
+    },
+    async *keys() {
+      const names = await bridge.listBackupFolder!();
+      for (const name of names) yield name;
+    },
+    async queryPermission() {
+      return "granted";
+    },
+    async requestPermission() {
+      return "granted";
+    },
+  };
+}
+
+async function storedDesktopFolder(): Promise<DirectoryHandle | null> {
+  const bridge = getDesktopBridge();
+  if (!bridge?.getBackupFolder) return null;
+  try {
+    const info = await bridge.getBackupFolder();
+    return info ? desktopBackupDirectoryHandle(bridge, info) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function storedBrowserFolder(): Promise<DirectoryHandle | null> {
   try {
     return (await transact<DirectoryHandle>([HANDLES], "readonly", (transaction) => transaction.objectStore(HANDLES).get(FOLDER_KEY) as IDBRequest<DirectoryHandle>)) ?? null;
   } catch {
     return null;
   }
+}
+
+async function clearBrowserFolder(): Promise<void> {
+  try {
+    await transact([HANDLES], "readwrite", (transaction) => {
+      transaction.objectStore(HANDLES).delete(FOLDER_KEY);
+    });
+  } catch {
+    // Ignore when IndexedDB is unavailable
+  }
+}
+
+async function storedFolder(): Promise<DirectoryHandle | null> {
+  const desktop = await storedDesktopFolder();
+  if (desktop) return desktop;
+  return storedBrowserFolder();
 }
 
 export type BackupFolderState = { name: string; permission: PermissionState } | null;
@@ -441,13 +585,7 @@ export async function backupFolderState(): Promise<BackupFolderState> {
   return { name: folder.name, permission };
 }
 
-/**
- * Asks for the right to write into the backup folder again, when the browser wants to be asked: to be called at the
- * start of a click or a key press, before anything slow. True when there is a folder and the page may write there.
- */
-export async function allowBackupFolder(): Promise<boolean> {
-  const folder = await storedFolder();
-  if (!folder) return false;
+async function allowBrowserFolder(folder: DirectoryHandle): Promise<boolean> {
   if (!folder.queryPermission) return true;
   try {
     if ((await folder.queryPermission({ mode: "readwrite" })) === "granted") return true;
@@ -461,20 +599,57 @@ export async function allowBackupFolder(): Promise<boolean> {
 }
 
 /**
+ * Asks for the right to write into the backup folder again, when the browser wants to be asked: to be called at the
+ * start of a click or a key press, before anything slow. True when there is a folder and the page may write there.
+ */
+export async function allowBackupFolder(): Promise<boolean> {
+  if (await storedDesktopFolder()) return true;
+  const folder = await storedBrowserFolder();
+  if (!folder) return false;
+  const desktop = getDesktopBridge();
+  if (desktop?.chooseBackupFolder) {
+    // Migrate a legacy Chromium FileSystemDirectoryHandle once to persistent native desktop storage.
+    try {
+      const picked = await desktop.chooseBackupFolder({ suggestedName: folder.name });
+      if (!picked) return false;
+      await clearBrowserFolder();
+      changed(true);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return allowBrowserFolder(folder);
+}
+
+/**
  * The same for a save, which must not wait for the folder: a browser question nobody sees or answers counts as no
  * answer after a while, and the save goes on without the folder (Discussion #1987). "none" without a folder.
  */
 export async function allowBackupFolderForSave(): Promise<"none" | "allowed" | "noPermission"> {
+  if (await withinTime(storedDesktopFolder(), FILE_STUCK_MS).catch(() => null)) return "allowed";
+  const folder = await withinTime(storedBrowserFolder(), FILE_STUCK_MS).catch(() => null);
+  if (!folder) return "none";
   try {
-    if (await withinTime(allowBackupFolder(), FILE_STUCK_MS)) return "allowed";
+    if (await withinTime(allowBrowserFolder(folder), FILE_STUCK_MS)) return "allowed";
   } catch {
     // Never answered, or the browser would not ask.
   }
-  return (await withinTime(storedFolder(), FILE_STUCK_MS).catch(() => null)) ? "noPermission" : "none";
+  return "noPermission";
 }
 
 /** Lets the user choose the backup folder; null when the dialog was closed. */
 export async function chooseBackupFolder(): Promise<string | null> {
+  const desktop = getDesktopBridge();
+  if (desktop?.chooseBackupFolder) {
+    const picked = await desktop.chooseBackupFolder();
+    if (!picked) return null;
+    await clearBrowserFolder();
+    // A new folder holds nothing yet: the time of the last backup into the old one would say all is backed up.
+    rememberFolderBackup(null);
+    changed(true);
+    return picked.name;
+  }
   const picker = (window as DirectoryPickerWindow).showDirectoryPicker;
   if (!picker) return null;
   let folder: DirectoryHandle;
@@ -502,9 +677,20 @@ type OpenPickerWindow = { showOpenFilePicker?: (options: Record<string, unknown>
  * usual file choice, as before. null when the dialog was closed without a choice.
  */
 export async function pickBackupFromFolder(): Promise<File | null | "unavailable"> {
+  const desktop = getDesktopBridge();
+  if (desktop?.pickBackupFile && (await storedDesktopFolder())) {
+    try {
+      const picked = await desktop.pickBackupFile();
+      if (picked.status === "picked") return await picked.file.getFile();
+      if (picked.status === "cancelled") return null;
+      return "unavailable";
+    } catch {
+      return "unavailable";
+    }
+  }
   const picker = typeof window === "undefined" ? undefined : (window as OpenPickerWindow).showOpenFilePicker;
   if (typeof picker !== "function") return "unavailable";
-  const folder = await storedFolder();
+  const folder = await storedBrowserFolder();
   if (!folder) return "unavailable";
   try {
     const [handle] = await picker.call(window, {
@@ -521,9 +707,11 @@ export async function pickBackupFromFolder(): Promise<File | null | "unavailable
 
 /** Stops copying into the folder; what is in it stays. */
 export async function forgetBackupFolder() {
-  await transact([HANDLES], "readwrite", (transaction) => {
-    transaction.objectStore(HANDLES).delete(FOLDER_KEY);
-  });
+  const desktop = getDesktopBridge();
+  if (desktop?.forgetBackupFolder) {
+    await desktop.forgetBackupFolder().catch(() => undefined);
+  }
+  await clearBrowserFolder();
   rememberFolderBackup(null);
   changed(true);
 }
