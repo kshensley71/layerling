@@ -5,6 +5,7 @@
  * download, as before.
  */
 
+import { getDesktopBridge } from "@/lib/desktopBridge";
 import { shortenPickerFileName } from "@/lib/exportNames";
 import { LYL_MEDIA_TYPE } from "@/lib/lylConstants";
 
@@ -27,7 +28,11 @@ interface FilePickerWindow {
 /** One id for all pickers: the browser reopens the folder used last. */
 const PICKER_ID = "layerling-designs";
 
-const filePickerWindow = () => (typeof window === "undefined" ? {} : window) as FilePickerWindow;
+const filePickerWindow = (): FilePickerWindow => {
+  const desktop = getDesktopBridge();
+  if (desktop) return desktop;
+  return (typeof window === "undefined" ? {} : window) as FilePickerWindow;
+};
 
 export function lylFileAccessSupported() {
   const picker = filePickerWindow();
@@ -333,11 +338,16 @@ interface LaunchQueueWindow {
  */
 export function onLylFilesLaunched(consumer: (file: File, handle: LylFileHandle) => void) {
   if (typeof window === "undefined") return;
-  const queue = (window as unknown as LaunchQueueWindow).launchQueue;
-  if (!queue) return;
-  queue.setConsumer((params) => {
-    for (const handle of params.files ?? []) {
+  const deliver = (handles: LylFileHandle[]) => {
+    for (const handle of handles) {
       void handle.getFile().then((file) => consumer(file, handle)).catch(() => undefined);
     }
-  });
+  };
+  const desktop = getDesktopBridge();
+  if (desktop) {
+    return desktop.onOpenFiles(deliver);
+  }
+  const queue = (window as unknown as LaunchQueueWindow).launchQueue;
+  if (!queue) return;
+  queue.setConsumer((params) => deliver(params.files ?? []));
 }

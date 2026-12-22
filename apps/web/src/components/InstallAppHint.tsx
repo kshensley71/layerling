@@ -2,6 +2,7 @@
 
 import { Download, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { isDesktopApp } from "@/lib/desktopBridge";
 import { t, type MessageKey } from "@/lib/i18n";
 import { INSTALLED_APP_QUERY, installHintKey, installHintSnoozed } from "@/lib/installHint";
 import { offlineAvailable } from "@/lib/offlineSupport";
@@ -24,7 +25,8 @@ declare global {
 }
 
 function runsAsInstalledApp() {
-  return window.matchMedia(INSTALLED_APP_QUERY).matches
+  return isDesktopApp()
+    || window.matchMedia(INSTALLED_APP_QUERY).matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 

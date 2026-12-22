@@ -1,0 +1,87 @@
+{
+  "name": "3d-builder-desktop",
+  "version": "1.210.0",
+  "private": true,
+  "description": "3D Builder - Self-contained 3D CAD for 3D printing",
+  "author": "3D Builder contributors",
+  "desktopName": "3d-builder.desktop",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack:dir": "electron-builder --linux dir",
+    "pack:appimage": "electron-builder --linux AppImage"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.3dbuilder.app",
+    "productName": "3D Builder",
+    "directories": {
+      "output": "../../dist-desktop"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "protocol.cjs",
+      "file-args.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "web",
+        "to": "web"
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "lyl",
+        "name": "3D Builder Design",
+        "mimeType": "application/vnd.layerling.project+zip",
+        "role": "Editor"
+      },
+      {
+        "ext": "stl",
+        "name": "STL 3D Model",
+        "mimeType": "model/stl",
+        "role": "Editor"
+      },
+      {
+        "ext": "3mf",
+        "name": "3MF 3D Model",
+        "mimeType": "model/3mf",
+        "role": "Editor"
+      }
+    ],
+    "linux": {
+      "executableName": "3d-builder",
+      "syncDesktopName": true,
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icons",
+      "category": "Graphics;3DGraphics;Engineering;",
+      "mimeTypes": [
+        "application/vnd.layerling.project+zip",
+        "model/stl",
+        "model/3mf"
+      ],
+      "desktop": {
+        "entry": {
+          "Name": "3D Builder",
+          "Comment": "Easy 3D CAD for 3D printing",
+          "StartupWMClass": "3D Builder"
+        }
+      }
+    },
+    "appImage": {
+      "artifactName": "3D-Builder-${version}-${arch}.AppImage"
+    }
+  }
+}

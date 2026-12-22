@@ -2946,7 +2946,7 @@ export default function Home() {
   useEffect(() => {
     if (!mounted) return;
     let taken = false;
-    onLylFilesLaunched((file, handle) => {
+    return onLylFilesLaunched((file, handle) => {
       if (taken) return;
       taken = true;
       void openLaunchedFileRef.current(file, handle).finally(() => { taken = false; });

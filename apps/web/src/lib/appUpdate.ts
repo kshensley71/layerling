@@ -1,3 +1,5 @@
+import { isDesktopApp } from "@/lib/desktopBridge";
+
 export const DEFAULT_SOURCE_CODE_URL = "https://github.com/henmedia/layerling";
 
 export const SOURCE_CODE_URL =
@@ -19,6 +21,7 @@ export function releaseNotesUrl(sourceCodeUrl: string = SOURCE_CODE_URL) {
  * Such a copy updates itself when it starts again, so a download from the release notes is no use there.
  */
 export function runsOnThisComputer(hostname: string = typeof window === "undefined" ? "" : window.location.hostname) {
+  if (isDesktopApp()) return false;
   return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(hostname);
 }
 

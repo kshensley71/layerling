@@ -1,0 +1,477 @@
+"use strict";
+
+const fs = require("node:fs");
+const fsp = require("node:fs/promises");
+const path = require("node:path");
+const { Readable } = require("node:stream");
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, shell } = require("electron");
+const { APP_ORIGIN, APP_SCHEME, mimeTypeForPath, resolveAppAssetPath } = require("./protocol.cjs");
+const { extractLaunchFiles } = require("./file-args.cjs");
+
+app.setName("3D Builder");
+
+if (process.env.ELECTRON_DISABLE_GPU === "1") {
+  app.disableHardwareAcceleration();
+}
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: APP_SCHEME,
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true,
+      allowServiceWorkers: false,
+    },
+  },
+]);
+
+const singleInstance = app.requestSingleInstanceLock();
+if (!singleInstance) {
+  app.quit();
+}
+
+const allowedFiles = new Set();
+let pendingLaunchFiles = [];
+let mainWindow = null;
+
+function webRootPath() {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, "web");
+  }
+  const staged = path.join(__dirname, "web");
+  if (fs.existsSync(path.join(staged, "index.html"))) return staged;
+  return path.resolve(__dirname, "..", "web", ".next-export");
+}
+
+function appIconPath() {
+  const icon = path.join(webRootPath(), "assets", "layerling", "layerling-icon-512.png");
+  return fs.existsSync(icon) ? icon : undefined;
+}
+
+function registerAllowedFile(filePath) {
+  const resolved = path.resolve(filePath);
+  allowedFiles.add(resolved);
+  return { path: resolved, name: path.basename(resolved) };
+}
+
+function assertAllowedFile(filePath) {
+  if (typeof filePath !== "string" || !filePath) throw new Error("Invalid file path");
+  const resolved = path.resolve(filePath);
+  if (!allowedFiles.has(resolved)) throw new Error("File access denied");
+  return resolved;
+}
+
+function pickerFoldersFile() {
+  return path.join(app.getPath("userData"), "picker-folders.json");
+}
+
+function readPickerFolders() {
+  try {
+    return JSON.parse(fs.readFileSync(pickerFoldersFile(), "utf8")) || {};
+  } catch {
+    return {};
+  }
+}
+
+function rememberPickerFolder(pickerId, filePath) {
+  if (!pickerId || !filePath) return;
+  try {
+    const folders = readPickerFolders();
+    folders[String(pickerId)] = path.dirname(path.resolve(filePath));
+    fs.writeFileSync(pickerFoldersFile(), JSON.stringify(folders, null, 2), "utf8");
+  } catch {
+    // Ignore persistence errors
+  }
+}
+
+function dialogFiltersFromPickerTypes(types) {
+  if (!Array.isArray(types) || types.length === 0) return undefined;
+  const filters = [];
+  for (const type of types) {
+    if (!type || typeof type !== "object") continue;
+    const extSet = new Set();
+    const accept = type.accept;
+    if (accept && typeof accept === "object") {
+      for (const list of Object.values(accept)) {
+        const values = Array.isArray(list) ? list : [list];
+        for (const ext of values) {
+          if (typeof ext === "string" && ext.trim()) {
+            extSet.add(ext.trim().replace(/^\./, ""));
+          }
+        }
+      }
+    }
+    if (extSet.size > 0) {
+      filters.push({
+        name: typeof type.description === "string" && type.description.trim() ? type.description.trim() : "Files",
+        extensions: [...extSet],
+      });
+    }
+  }
+  return filters.length > 0 ? filters : undefined;
+}
+
+function windowStateFile() {
+  return path.join(app.getPath("userData"), "window-state.json");
+}
+
+function loadWindowState() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(windowStateFile(), "utf8"));
+    if (parsed && Number.isFinite(parsed.width) && Number.isFinite(parsed.height)) {
+      return {
+        width: Math.max(800, Math.min(4096, Math.round(parsed.width))),
+        height: Math.max(600, Math.min(2160, Math.round(parsed.height))),
+        x: Number.isFinite(parsed.x) ? Math.round(parsed.x) : undefined,
+        y: Number.isFinite(parsed.y) ? Math.round(parsed.y) : undefined,
+        maximized: parsed.maximized === true,
+      };
+    }
+  } catch {
+    // Default bounds on first run
+  }
+  return { width: 1360, height: 860, maximized: false };
+}
+
+function saveWindowState(win) {
+  if (!win || win.isDestroyed()) return;
+  try {
+    const maximized = win.isMaximized();
+    const bounds = maximized ? win.getNormalBounds() : win.getBounds();
+    fs.writeFileSync(
+      windowStateFile(),
+      JSON.stringify({ ...bounds, maximized }, null, 2),
+      "utf8",
+    );
+  } catch {
+    // Ignore persistence errors
+  }
+}
+
+function deliverOpenFiles(filePaths) {
+  if (!filePaths || filePaths.length === 0) return;
+  const entries = filePaths.map(registerAllowedFile);
+  if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isLoading()) {
+    mainWindow.webContents.send("desktop:open-files", entries);
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  } else {
+    pendingLaunchFiles.push(...entries);
+  }
+}
+
+function openExternalSafe(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      void shell.openExternal(parsed.href);
+    }
+  } catch {
+    // Ignore invalid URLs
+  }
+}
+
+function buildMenu() {
+  const template = [
+    {
+      label: "File",
+      submenu: [
+        {
+          label: "Open File…",
+          accelerator: "CmdOrCtrl+O",
+          click: async () => {
+            const win = BrowserWindow.getFocusedWindow() || mainWindow;
+            const res = await dialog.showOpenDialog(win || undefined, {
+              properties: ["openFile"],
+              filters: [
+                { name: "3D Builder & 3D Files", extensions: ["lyl", "skf", "stl", "3mf", "obj", "step", "stp", "svg"] },
+                { name: "All Files", extensions: ["*"] },
+              ],
+            });
+            if (!res.canceled && res.filePaths.length > 0) {
+              deliverOpenFiles(res.filePaths);
+            }
+          },
+        },
+        { type: "separator" },
+        { role: "quit" },
+      ],
+    },
+    {
+      label: "Edit",
+      submenu: [
+        { role: "undo" },
+        { role: "redo" },
+        { type: "separator" },
+        { role: "cut" },
+        { role: "copy" },
+        { role: "paste" },
+        { role: "selectAll" },
+      ],
+    },
+    {
+      label: "View",
+      submenu: [
+        { role: "reload" },
+        { role: "forceReload" },
+        { type: "separator" },
+        { role: "resetZoom" },
+        { role: "zoomIn" },
+        { role: "zoomOut" },
+        { type: "separator" },
+        { role: "togglefullscreen" },
+        { type: "separator" },
+        { role: "toggleDevTools" },
+      ],
+    },
+    {
+      label: "Window",
+      submenu: [
+        { role: "minimize" },
+        { role: "close" },
+      ],
+    },
+    {
+      label: "Help",
+      submenu: [
+        {
+          label: "3D Builder User Guide",
+          click: () => {
+            const guideWin = new BrowserWindow({
+              width: 1100,
+              height: 780,
+              title: "3D Builder User Guide",
+              icon: appIconPath(),
+              autoHideMenuBar: true,
+              webPreferences: {
+                preload: path.join(__dirname, "preload.cjs"),
+                contextIsolation: true,
+                nodeIntegration: false,
+                sandbox: true,
+              },
+            });
+            void guideWin.loadURL(`${APP_ORIGIN}/guide/index.html`);
+          },
+        },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+function attachWindowNavigationGuards(win) {
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith(`${APP_ORIGIN}/`) || url === APP_ORIGIN || url === "about:blank") {
+      return {
+        action: "allow",
+        overrideBrowserWindowOptions: {
+          icon: appIconPath(),
+          autoHideMenuBar: true,
+          webPreferences: {
+            preload: path.join(__dirname, "preload.cjs"),
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true,
+          },
+        },
+      };
+    }
+    openExternalSafe(url);
+    return { action: "deny" };
+  });
+
+  win.webContents.on("will-navigate", (event, url) => {
+    if (url.startsWith(`${APP_ORIGIN}/`) || url === APP_ORIGIN) return;
+    event.preventDefault();
+    openExternalSafe(url);
+  });
+}
+
+function createMainWindow() {
+  const state = loadWindowState();
+  const win = new BrowserWindow({
+    width: state.width,
+    height: state.height,
+    x: state.x,
+    y: state.y,
+    minWidth: 800,
+    minHeight: 600,
+    title: "3D Builder",
+    icon: appIconPath(),
+    backgroundColor: "#fafaf9",
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  if (state.maximized) win.maximize();
+  attachWindowNavigationGuards(win);
+  win.on("page-title-updated", (event) => {
+    event.preventDefault();
+    win.setTitle("3D Builder");
+  });
+
+  win.on("close", () => saveWindowState(win));
+  win.on("closed", () => {
+    if (mainWindow === win) mainWindow = null;
+  });
+
+  mainWindow = win;
+  void win.loadURL(`${APP_ORIGIN}/`);
+  return win;
+}
+
+function registerIpcHandlers() {
+  ipcMain.handle("desktop:show-save-dialog", async (event, options = {}) => {
+    const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
+    const folders = readPickerFolders();
+    const pickerId = typeof options.id === "string" ? options.id : "";
+    const suggestedName = typeof options.suggestedName === "string" ? options.suggestedName : "design.lyl";
+    const rememberedDir = pickerId && folders[pickerId] && fs.existsSync(folders[pickerId])
+      ? folders[pickerId]
+      : app.getPath("documents");
+    const defaultPath = path.join(rememberedDir, path.basename(suggestedName));
+    const filters = dialogFiltersFromPickerTypes(options.types);
+
+    const res = await dialog.showSaveDialog(win || undefined, {
+      defaultPath,
+      filters,
+    });
+    if (res.canceled || !res.filePath) return null;
+    rememberPickerFolder(pickerId, res.filePath);
+    return registerAllowedFile(res.filePath);
+  });
+
+  ipcMain.handle("desktop:show-open-dialog", async (event, options = {}) => {
+    const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
+    const folders = readPickerFolders();
+    const pickerId = typeof options.id === "string" ? options.id : "";
+    const rememberedDir = pickerId && folders[pickerId] && fs.existsSync(folders[pickerId])
+      ? folders[pickerId]
+      : app.getPath("documents");
+    const filters = dialogFiltersFromPickerTypes(options.types);
+    const properties = ["openFile"];
+    if (options.multiple) properties.push("multiSelections");
+
+    const res = await dialog.showOpenDialog(win || undefined, {
+      defaultPath: rememberedDir,
+      filters,
+      properties,
+    });
+    if (res.canceled || res.filePaths.length === 0) return null;
+    rememberPickerFolder(pickerId, res.filePaths[0]);
+    return res.filePaths.map(registerAllowedFile);
+  });
+
+  ipcMain.handle("desktop:read-file", async (_event, filePath) => {
+    const resolved = assertAllowedFile(filePath);
+    const [stat, buffer] = await Promise.all([fsp.stat(resolved), fsp.readFile(resolved)]);
+    return {
+      name: path.basename(resolved),
+      size: stat.size,
+      lastModified: stat.mtimeMs,
+      bytes: new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength),
+    };
+  });
+
+  ipcMain.handle("desktop:write-file", async (_event, payload) => {
+    const resolved = assertAllowedFile(payload?.filePath);
+    const bytes = payload?.bytes instanceof Uint8Array
+      ? payload.bytes
+      : Buffer.isBuffer(payload?.bytes)
+        ? payload.bytes
+        : new Uint8Array(payload?.bytes || []);
+    const tempPath = `${resolved}.tmp-${process.pid}-${Date.now()}`;
+    try {
+      await fsp.writeFile(tempPath, bytes);
+      await fsp.rename(tempPath, resolved);
+    } catch {
+      await fsp.unlink(tempPath).catch(() => undefined);
+      await fsp.writeFile(resolved, bytes);
+    }
+    const stat = await fsp.stat(resolved);
+    return { size: stat.size, lastModified: stat.mtimeMs };
+  });
+
+  ipcMain.handle("desktop:remove-empty-file", async (_event, filePath) => {
+    const resolved = assertAllowedFile(filePath);
+    const stat = await fsp.stat(resolved).catch(() => null);
+    if (stat && stat.isFile() && stat.size === 0) {
+      await fsp.unlink(resolved).catch(() => undefined);
+    }
+  });
+
+  ipcMain.handle("desktop:take-pending-files", () => {
+    const files = pendingLaunchFiles;
+    pendingLaunchFiles = [];
+    return files;
+  });
+
+  ipcMain.handle("desktop:open-external", (_event, url) => {
+    if (typeof url === "string") openExternalSafe(url);
+  });
+}
+
+function registerAppProtocol() {
+  const root = webRootPath();
+  protocol.handle(APP_SCHEME, (request) => {
+    const assetPath = resolveAppAssetPath(root, request.url);
+    if (!assetPath) {
+      return new Response("Not Found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    const stat = fs.statSync(assetPath);
+    const stream = Readable.toWeb(fs.createReadStream(assetPath));
+    const isImmutable = assetPath.includes(`${path.sep}_next${path.sep}static${path.sep}`);
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        "Content-Type": mimeTypeForPath(assetPath),
+        "Content-Length": String(stat.size),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": isImmutable ? "public, max-age=31536000, immutable" : "no-cache",
+      },
+    });
+  });
+}
+
+if (singleInstance) {
+  app.on("second-instance", (_event, argv, workingDirectory) => {
+    const files = extractLaunchFiles(argv, workingDirectory, app.isPackaged);
+    if (files.length > 0) {
+      deliverOpenFiles(files);
+    } else if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+
+  app.on("open-file", (event, filePath) => {
+    event.preventDefault();
+    deliverOpenFiles([filePath]);
+  });
+
+  app.whenReady().then(() => {
+    pendingLaunchFiles.push(
+      ...extractLaunchFiles(process.argv, process.cwd(), app.isPackaged).map(registerAllowedFile),
+    );
+    registerAppProtocol();
+    registerIpcHandlers();
+    buildMenu();
+    createMainWindow();
+
+    app.on("activate", () => {
+      if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
+    });
+  });
+
+  app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") app.quit();
+  });
+}

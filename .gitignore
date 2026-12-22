@@ -10,6 +10,9 @@ node_modules/
 out/
 build/
 dist/
+dist-desktop/
+apps/desktop/web/
+apps/desktop/icons/
 
 # Operator pages: the legal notice and privacy policy belong to whoever runs an
 # installation, not to the project. Dropped into public/ they are picked up by

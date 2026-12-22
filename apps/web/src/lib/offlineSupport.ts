@@ -1,3 +1,5 @@
+import { isDesktopApp } from "@/lib/desktopBridge";
+
 /**
  * Whether layerling can really work offline here (#571). The service worker that keeps it on the computer is
  * written only for the static export (scripts/generate-service-worker.mjs) and registered only there
@@ -16,5 +18,6 @@ export function serviceWorkerCanRun(staticExport: boolean, secureContext: boolea
 /** In the browser: the build has a service worker, and this address and this browser allow it. */
 export function offlineAvailable(): boolean {
   if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  if (isDesktopApp()) return false;
   return serviceWorkerCanRun(BUILD_HAS_SERVICE_WORKER, window.isSecureContext, "serviceWorker" in navigator);
 }
