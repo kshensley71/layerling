@@ -27,6 +27,7 @@
       "protocol.cjs",
       "file-args.cjs",
       "backup-folder.cjs",
+      "slicers.cjs",
       "package.json"
     ],
     "extraResources": [

@@ -348,3 +348,75 @@ html[data-theme="dark"] .browser-backup-note.urgent > svg {
 html[data-theme="dark"] .backup-settings-take {
   color: #f3ede2;
 }
+
+/* Slicer integration settings under Settings -> Output. */
+.workspace-slicer-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.workspace-slicer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.workspace-slicer-card {
+  gap: 8px;
+}
+
+.workspace-slicer-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.workspace-slicer-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.workspace-slicer-toggle-note {
+  margin-left: auto;
+  color: var(--muted-strong);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.workspace-slicer-path-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.workspace-slicer-path-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+.workspace-slicer-status {
+  margin: 0;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.workspace-slicer-status.is-found {
+  color: var(--primary);
+}
+

@@ -1,5 +1,6 @@
 "use strict";
 
+const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 const path = require("node:path");
@@ -13,6 +14,14 @@ const {
   suggestBackupFolderDefaultPath,
   writeBackupFolderConfig,
 } = require("./backup-folder.cjs");
+const {
+  SLICER_SPECS,
+  buildSlicerLaunchCommand,
+  cleanChildEnv,
+  detectSlicers,
+  resolveSlicerTarget,
+  writeSlicerExportFile,
+} = require("./slicers.cjs");
 
 app.setName("3D Builder");
 
@@ -180,6 +189,8 @@ function openExternalSafe(url) {
   }
 }
 
+let menuSlicers = SLICER_SPECS.map((slicer) => ({ id: slicer.id, name: slicer.name }));
+
 function buildMenu() {
   const template = [
     {
@@ -202,6 +213,22 @@ function buildMenu() {
             }
           },
         },
+        ...(menuSlicers.length > 0
+          ? [
+              {
+                label: "Send to Slicer",
+                submenu: menuSlicers.map((slicer) => ({
+                  label: slicer.name,
+                  click: () => {
+                    const win = BrowserWindow.getFocusedWindow() || mainWindow;
+                    if (win && !win.isDestroyed()) {
+                      win.webContents.send("desktop:send-to-slicer", slicer.id);
+                    }
+                  },
+                })),
+              },
+            ]
+          : []),
         { type: "separator" },
         { role: "quit" },
       ],
@@ -527,6 +554,95 @@ function registerIpcHandlers() {
     });
     if (res.canceled || res.filePaths.length === 0) return { status: "cancelled" };
     return { status: "picked", file: registerAllowedFile(res.filePaths[0]) };
+  });
+
+  ipcMain.handle("desktop:detect-slicers", (_event, customPaths = {}) => {
+    return detectSlicers(customPaths);
+  });
+
+  ipcMain.handle("desktop:browse-slicer-executable", async (event, options = {}) => {
+    const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
+    const currentPath = typeof options?.currentPath === "string" ? options.currentPath.trim() : "";
+    let defaultPath = app.getPath("home");
+    if (currentPath && fs.existsSync(path.dirname(currentPath))) {
+      defaultPath = path.dirname(currentPath);
+    } else if (fs.existsSync(path.join(app.getPath("home"), "Applications"))) {
+      defaultPath = path.join(app.getPath("home"), "Applications");
+    }
+    const res = await dialog.showOpenDialog(win || undefined, {
+      defaultPath,
+      properties: ["openFile"],
+      filters: [
+        { name: "Applications & AppImages", extensions: ["AppImage", "appimage", "sh", "exe", "app"] },
+        { name: "All Files", extensions: ["*"] },
+      ],
+    });
+    if (res.canceled || res.filePaths.length === 0) return null;
+    return res.filePaths[0];
+  });
+
+  ipcMain.handle("desktop:sync-slicer-menu", (_event, enabledIds = []) => {
+    const allowed = new Set(Array.isArray(enabledIds) ? enabledIds.filter((id) => typeof id === "string") : []);
+    menuSlicers = SLICER_SPECS
+      .filter((spec) => allowed.has(spec.id))
+      .map((spec) => ({ id: spec.id, name: spec.name }));
+    buildMenu();
+  });
+
+  ipcMain.handle("desktop:launch-slicer", async (_event, payload = {}) => {
+    const slicerId = typeof payload.slicerId === "string" ? payload.slicerId : "";
+    const customPath = typeof payload.customPath === "string" ? payload.customPath : "";
+    const spec = SLICER_SPECS.find((item) => item.id === slicerId);
+    if (!spec) {
+      return { ok: false, code: "not-found", error: "Unknown slicer" };
+    }
+    const target = resolveSlicerTarget(slicerId, customPath);
+    if (!target) {
+      return { ok: false, code: "not-found", slicerName: spec.name, error: `${spec.name} was not found` };
+    }
+    const exportDir = path.join(app.getPath("userData"), "slicer-exports");
+    const filePath = await writeSlicerExportFile(exportDir, payload.fileName, payload.bytes);
+    const { command, args } = buildSlicerLaunchCommand(target, filePath);
+
+    return await new Promise((resolve) => {
+      let settled = false;
+      const done = (result) => {
+        if (settled) return;
+        settled = true;
+        resolve(result);
+      };
+      try {
+        const child = spawn(command, args, {
+          detached: true,
+          stdio: "ignore",
+          env: cleanChildEnv(process.env),
+        });
+        child.once("error", (err) => {
+          done({
+            ok: false,
+            code: "launch-failed",
+            slicerName: spec.name,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        });
+        child.once("spawn", () => {
+          child.unref();
+          done({
+            ok: true,
+            slicerName: spec.name,
+            filePath,
+            displayPath: target.displayPath,
+          });
+        });
+      } catch (err) {
+        done({
+          ok: false,
+          code: "launch-failed",
+          slicerName: spec.name,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    });
   });
 }
 

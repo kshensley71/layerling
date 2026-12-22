@@ -292,6 +292,8 @@ import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type Kernel
 import { saveWithLessHistoryIfNeeded, serverSaveRetryDelay } from "@/lib/historyTrim";
 import { isDesignPreview, ownDesignPreview, serverSavePreview, type OwnDesignPreview } from "@/lib/serverSavePreview";
 import { dropEmptyFile, ensureLylFileWritable, forgetExportFile, forgetLylFile, isSlicerExportFormat, linkedExportFile, linkedExportName, linkedLylFile, lylFileAccessSupported, lylFileChangedElsewhere, pickExportFileToSave, pickLylFileToOpen, pickLylFileToSave, readLylFileStamp, rememberExportFile, rememberLylFile, writeLylFile, type LylFileHandle } from "@/lib/lylFileAccess";
+import { getDesktopBridge } from "@/lib/desktopBridge";
+import { isSlicerId, readSlicerSettings, slicerById, type SlicerId } from "@/lib/slicerSettings";
 import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackupsOfDesign, listFileBackups, OPEN_FILE_BACKUPS_EVENT, readFileBackupBytes, readFileBackupSettings } from "@/lib/fileBackups";
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
@@ -27877,6 +27879,55 @@ export function LayerlingEditor({
     });
   }, [buildPlates, deliverExportFile, exportDesignOnce, projectName]);
 
+  const sendToSlicer = useCallback(async (slicerId: SlicerId) => {
+    const slicer = slicerById(slicerId);
+    if (!slicer) return;
+    const entry = readSlicerSettings()[slicerId];
+    const source = exportSource();
+    setNotice(t("slicers.sending", { slicer: slicer.name }), true);
+    let finalNotice: { text: string; sticky?: boolean } | null = null;
+    await exportDesignOnce("3mf", projectName, "download", "silhouette", "download", null, {
+      shapes: source.shapes,
+      plain: true,
+      collect: async (fileName, content) => {
+        const desktop = getDesktopBridge();
+        if (desktop?.launchSlicer) {
+          const bytes = new Uint8Array(await (typeof content === "string" ? new Blob([content]) : content).arrayBuffer());
+          const result = await desktop.launchSlicer({
+            slicerId,
+            customPath: entry.customPath,
+            fileName,
+            bytes,
+          });
+          if (result.ok) {
+            finalNotice = { text: t("slicers.sent", { slicer: slicer.name }) };
+          } else if (result.code === "not-found") {
+            finalNotice = { text: t("slicers.notFound", { slicer: slicer.name }), sticky: true };
+          } else {
+            finalNotice = { text: t("slicers.launchFailed", { slicer: slicer.name, reason: result.error }), sticky: true };
+          }
+          return;
+        }
+        await deliverExportFile(fileName, content, "model/3mf", "download");
+        finalNotice = { text: t("slicers.downloaded", { slicer: slicer.name }) };
+      },
+    });
+    if (finalNotice) {
+      const notice = finalNotice as { text: string; sticky?: boolean };
+      setNotice(notice.text, notice.sticky);
+    }
+  }, [deliverExportFile, exportDesignOnce, exportSource, projectName]);
+
+  const sendToSlicerRef = useRef(sendToSlicer);
+  sendToSlicerRef.current = sendToSlicer;
+  useEffect(() => {
+    const desktop = getDesktopBridge();
+    if (!desktop?.onSendToSlicer) return;
+    return desktop.onSendToSlicer((id) => {
+      if (isSlicerId(id)) void sendToSlicerRef.current(id);
+    });
+  }, []);
+
   /**
    * The drawing of a set of bodies, from the same bodies as the export (visible solids, holes taken
    * off). `drawing` is null when there is no solid in it. Loose holes count even when only the part
@@ -30462,6 +30513,8 @@ export function LayerlingEditor({
         onInsertCustomShape={insertCustomShapeAndCarry}
         onNotice={(text) => setNotice(text)}
         splitActive={Boolean(splitSession)}
+        onSendToSlicer={(slicerId) => void sendToSlicer(slicerId)}
+        slicerSending={fileExporting}
         countMyShapeMatches={(query) => searchCustomShapes(customShapeEntries, query).length}
         renderMyShapes={(close, query) => (
           <MyShapesSection

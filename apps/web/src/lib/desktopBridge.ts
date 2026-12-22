@@ -26,6 +26,18 @@ export type DesktopPickBackupResult =
   | { readonly status: "unavailable" | "cancelled" }
   | { readonly status: "picked"; readonly file: LylFileHandle };
 
+export interface DesktopSlicerDetection {
+  readonly id: string;
+  readonly name: string;
+  readonly found: boolean;
+  readonly source: "custom" | "binary" | "appimage" | "flatpak" | "none";
+  readonly displayPath: string;
+}
+
+export type DesktopLaunchSlicerResult =
+  | { readonly ok: true; readonly slicerName: string; readonly filePath: string; readonly displayPath: string }
+  | { readonly ok: false; readonly code: "not-found" | "launch-failed"; readonly slicerName?: string; readonly error: string };
+
 export interface DesktopBridge {
   readonly isDesktop: true;
   readonly platform: string;
@@ -42,6 +54,11 @@ export interface DesktopBridge {
   writeBackupFile?(fileName: string, bytes: Uint8Array): Promise<{ size: number; lastModified: number }>;
   removeBackupFile?(fileName: string): Promise<void>;
   pickBackupFile?(): Promise<DesktopPickBackupResult>;
+  detectSlicers?(customPaths?: Record<string, string>): Promise<DesktopSlicerDetection[]>;
+  browseSlicerExecutable?(options?: { slicerId?: string; currentPath?: string }): Promise<string | null>;
+  syncSlicerMenu?(enabledIds: string[]): Promise<void>;
+  launchSlicer?(payload: { slicerId: string; customPath?: string; fileName: string; bytes: Uint8Array }): Promise<DesktopLaunchSlicerResult>;
+  onSendToSlicer?(listener: (slicerId: string) => void): () => void;
 }
 
 interface DesktopWindow {

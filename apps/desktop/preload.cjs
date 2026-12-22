@@ -134,4 +134,24 @@ contextBridge.exposeInMainWorld("desktop3DBuilder", {
     }
     return { status: "picked", file: createDesktopFileHandle(result.file) };
   },
+  detectSlicers(customPaths = {}) {
+    return ipcRenderer.invoke("desktop:detect-slicers", customPaths);
+  },
+  browseSlicerExecutable(options = {}) {
+    return ipcRenderer.invoke("desktop:browse-slicer-executable", options);
+  },
+  syncSlicerMenu(enabledIds = []) {
+    return ipcRenderer.invoke("desktop:sync-slicer-menu", enabledIds);
+  },
+  launchSlicer(payload) {
+    return ipcRenderer.invoke("desktop:launch-slicer", payload);
+  },
+  onSendToSlicer(listener) {
+    if (typeof listener !== "function") return () => {};
+    const handler = (_event, slicerId) => {
+      if (typeof slicerId === "string" && slicerId) listener(slicerId);
+    };
+    ipcRenderer.on("desktop:send-to-slicer", handler);
+    return () => ipcRenderer.removeListener("desktop:send-to-slicer", handler);
+  },
 });

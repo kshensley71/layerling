@@ -9057,6 +9057,25 @@ export const MESSAGES_EN = {
   "vaseCheck.lampWall": "A wall light: the front half of the shade, open at the top and bottom. The back plate with the screw holes is a part of its own (an accessory); the shade is slipped on and glued, and the light – an LED disc, say – sits on the plate.",
   "vaseCheck.lampWallVaseMode": "A wall light in vase mode: the slicer prints the flat back wall with it. To hang it, drill the back wall or glue it.",
   // End of lampshade.
+  "slicers.menuLabel": "Send to slicer",
+  "slicers.sendTo": "Send to {slicer}",
+  "slicers.sending": "Exporting for {slicer}…",
+  "slicers.sent": "Sent to {slicer}",
+  "slicers.downloaded": "Exported 3MF for {slicer}",
+  "slicers.notFound": "{slicer} was not found. Set its executable or AppImage in Settings → Output.",
+  "slicers.launchFailed": "Could not open {slicer}: {reason}",
+  "slicers.configure": "Slicer settings…",
+  "slicers.settingsTitle": "Send to slicer",
+  "slicers.settingsHint": "Choose which slicers appear in the File menu and optionally set a custom executable or AppImage path.",
+  "slicers.showInMenu": "Show in File menu",
+  "slicers.pathPlaceholder": "Auto-detect (or browse for AppImage / executable)",
+  "slicers.browse": "Browse…",
+  "slicers.clear": "Clear",
+  "slicers.rescan": "Detect installed slicers",
+  "slicers.statusDetected": "Detected: {path}",
+  "slicers.statusCustom": "Custom: {path}",
+  "slicers.statusMissing": "Not detected — click Browse to choose its executable or AppImage",
+  "slicers.desktopOnlyHint": "Direct slicer launching works in the desktop app; in a web browser, models download as 3MF.",
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES_EN;

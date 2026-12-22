@@ -19,6 +19,7 @@ import { PrinterPlaySetting } from "@/components/workplane/PrinterPlaySetting";
 import { WorkspaceProfiles } from "@/components/workplane/WorkspaceProfiles";
 import { SettingsFileButtons } from "@/components/workplane/SettingsFileButtons";
 import { FileBackupSettingsSection } from "@/components/workplane/FileBackupSettingsSection";
+import { SlicerSettingsSection } from "@/components/workplane/SlicerSettingsSection";
 import { createPortal } from "react-dom";
 import { HexColorInput, HexColorPicker } from "react-colorful";
 import { APP_THEME_OPTIONS, type AppThemePreference } from "@/lib/appTheme";
@@ -1726,6 +1727,7 @@ export function WorkspaceSettingsModal({
                     checked={confirmTabClose}
                     onChange={setConfirmTabClose}
                   />
+                  <SlicerSettingsSection />
                 </section>
               ) : null}
 

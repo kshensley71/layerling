@@ -19,8 +19,9 @@ import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { MyShapeTileButton } from "@/components/workplane/MyShapesSection";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { LIBRARY_TOOL_IDS, storeRecentShape } from "@/lib/shapeLibrarySections";
-import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Presentation, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
+import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Presentation, Rotate3d, Route as RouteIcon, ScanEye, Search, Send, Settings, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
+import { enabledSlicersOf, useSlicerSettings, type SlicerId } from "@/lib/slicerSettings";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useWheelField } from "@/lib/useWheelField";
@@ -505,6 +506,8 @@ export function SecondaryToolbar({
   onInsertCustomShape,
   onNotice,
   splitActive,
+  onSendToSlicer,
+  slicerSending = false,
 }: {
   toolbarMode: ToolbarMode;
   projectName: string;
@@ -757,6 +760,10 @@ export function SecondaryToolbar({
   onNotice?: (text: string) => void;
   /** While a body is being split the editor keeps every key; keys of your own wait too. */
   splitActive?: boolean;
+  /** Sends the current model to a configured slicer from the File menu. */
+  onSendToSlicer?: (slicerId: SlicerId) => void;
+  /** True while a model export/send to slicer is running. */
+  slicerSending?: boolean;
 }) {
   const [shapesOpen, setShapesOpen] = useState(false);
   // The name of the clip button: with the number of files once there are some, so a screen reader hears what the dot shows.
@@ -862,6 +869,12 @@ export function SecondaryToolbar({
   }, []);
   const [visibilityOpen, setVisibilityOpen] = useState(false);
   const [visibilityMenuPosition, setVisibilityMenuPosition] = useState({ top: 0, left: 0 });
+  const slicerSettings = useSlicerSettings();
+  const enabledSlicers = enabledSlicersOf(slicerSettings);
+  const [slicerMenuOpen, setSlicerMenuOpen] = useState(false);
+  const [slicerMenuPosition, setSlicerMenuPosition] = useState({ top: 0, left: 0 });
+  const slicerTriggerRef = useRef<HTMLButtonElement>(null);
+  const slicerDropdownRef = useRef<HTMLDivElement>(null);
   const [sketchSvgMenuOpen, setSketchSvgMenuOpen] = useState(false);
   const [sketchSvgMenuPosition, setSketchSvgMenuPosition] = useState({ top: 0, left: 0 });
   const sketchSvgMenuRef = useRef<HTMLSpanElement>(null);
@@ -1205,8 +1218,59 @@ export function SecondaryToolbar({
       });
     }
     setShapesOpen(false);
+    setSlicerMenuOpen(false);
     onTopPanel(null);
     setVisibilityOpen(true);
+  };
+  useEffect(() => {
+    if (!slicerMenuOpen) return;
+    const closeOnPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!slicerTriggerRef.current?.contains(target) && !slicerDropdownRef.current?.contains(target)) {
+        setSlicerMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      markEscapeHandled(event);
+      setSlicerMenuOpen(false);
+    };
+    const closeOnViewportChange = () => setSlicerMenuOpen(false);
+    window.addEventListener("pointerdown", closeOnPointerDown);
+    window.addEventListener("keydown", closeOnEscape, true);
+    window.addEventListener("resize", closeOnViewportChange);
+    window.addEventListener("scroll", closeOnViewportChange, true);
+    return () => {
+      window.removeEventListener("pointerdown", closeOnPointerDown);
+      window.removeEventListener("keydown", closeOnEscape, true);
+      window.removeEventListener("resize", closeOnViewportChange);
+      window.removeEventListener("scroll", closeOnViewportChange, true);
+    };
+  }, [slicerMenuOpen]);
+  const toggleSlicerMenu = (trigger?: HTMLButtonElement | null) => {
+    if (slicerMenuOpen) {
+      setSlicerMenuOpen(false);
+      return;
+    }
+    const triggerBounds = (trigger ?? slicerTriggerRef.current)?.getBoundingClientRect();
+    if (triggerBounds) {
+      const viewportGutter = 12;
+      const menuWidth = Math.min(260, Math.max(0, window.innerWidth - viewportGutter * 2));
+      setSlicerMenuPosition({
+        top: triggerBounds.bottom + 8,
+        left: Math.max(
+          viewportGutter,
+          Math.min(
+            triggerBounds.left + triggerBounds.width / 2 - menuWidth / 2,
+            window.innerWidth - menuWidth - viewportGutter,
+          ),
+        ),
+      });
+    }
+    setShapesOpen(false);
+    setVisibilityOpen(false);
+    onTopPanel(null);
+    setSlicerMenuOpen(true);
   };
   // Die Leiste haengt an der Sprache: ohne dieses Abonnement bliebe sie stehen,
   // falls sie spaeter einmal memoisiert wird.
@@ -1614,6 +1678,16 @@ export function SecondaryToolbar({
       plain("note", t("editor.tool.note"), visibilityGroup, true, onNoteTool, { icon: ToolbarNoteIcon, active: noteMode }),
       plain("import", t("editor.import"), fileGroup, true, () => onTopPanel("import"), { icon: ToolbarImportIcon }),
       plain("export", t("editor.export"), fileGroup, true, () => onTopPanel("export"), { icon: ToolbarVectorExportIcon }),
+      ...(onSendToSlicer
+        ? enabledSlicers.map((slicer) => plain(
+            `send-to-slicer-${slicer.id}`,
+            t("slicers.sendTo", { slicer: slicer.name }),
+            fileGroup,
+            !slicerSending,
+            () => onSendToSlicer(slicer.id),
+            { icon: Send, keywords: ["slicer", "slice", "print", slicer.name.toLowerCase(), "3mf"] },
+          ))
+        : []),
       plain("file-backups", t("backups.title"), fileGroup, true, () => window.dispatchEvent(new Event(OPEN_FILE_BACKUPS_EVENT)), { icon: ArchiveRestore, keywords: ["backup", "backups", "version", "versions", "restore", "sicherung", "fassung", "wiederherstellen"] }),
       plain("attachments", t("editor.attachments"), fileGroup, true, () => onTopPanel("attachments"), { icon: ToolbarAttachmentsIcon, keywords: ["attachment", "file", "notes", "instructions", "readme", "anhang", "datei"] }),
       settingsCommand,
@@ -1696,6 +1770,7 @@ export function SecondaryToolbar({
   const fileToolsShipped = [
     ...(profileToolVisible(profile, "import", !simpleMode) ? [{ id: "import", label: t("editor.import") }] : []),
     { id: "export", label: t("editor.export") },
+    ...(onSendToSlicer && enabledSlicers.length > 0 ? [{ id: "send-to-slicer", label: t("slicers.menuLabel") }] : []),
     { id: "attachments", label: t("editor.attachments") },
   ];
   const fileTools = ordered("manage", fileToolsShipped);
@@ -1704,7 +1779,7 @@ export function SecondaryToolbar({
   // command search and its key, from the spot where the group would stand.
   const shapesTools = [{ id: "shapes-panel", label: t("editor.addShape") }];
   const shapesInRibbon = ribbonGroupShown("shapes", ribbonHidden, shownInRibbon(shapesTools, ribbonHidden));
-  // The File group's three buttons, in the order set for the group (#1519).
+  // The File group's buttons, in the order set for the group (#1519).
   const renderFileButton = (tool: { id: string }) => {
     if (tool.id === "import") {
       return (
@@ -1718,6 +1793,25 @@ export function SecondaryToolbar({
         <button key="export" className="action-icon-button" data-favorite-id="export" aria-label={t("editor.export")} title={`${t("editor.export")} (${comboLabel(COMMAND_SHORTCUTS.export)})`} onClick={() => onTopPanel("export")}>
             <ToolbarVectorExportIcon />
           </button>
+      );
+    }
+    if (tool.id === "send-to-slicer") {
+      return (
+        <button
+          key="send-to-slicer"
+          ref={slicerTriggerRef}
+          type="button"
+          className={`action-icon-button${slicerMenuOpen ? " active" : ""}`}
+          data-favorite-id="send-to-slicer"
+          aria-label={t("slicers.menuLabel")}
+          title={t("slicers.menuLabel")}
+          aria-haspopup="menu"
+          aria-expanded={slicerMenuOpen}
+          disabled={slicerSending}
+          onClick={(event) => toggleSlicerMenu(event.currentTarget)}
+        >
+          <Send size={22} aria-hidden="true" />
+        </button>
       );
     }
     // The dot says there is something attached without opening the panel, as the badge on the visibility button says there is something hidden.
@@ -2229,6 +2323,47 @@ export function SecondaryToolbar({
         <div className="action-buttons">
           {fileShown.map(renderFileButton)}
         </div>
+        {slicerMenuOpen && enabledSlicers.length > 0 && typeof document !== "undefined"
+          ? createPortal(
+              <div
+                ref={slicerDropdownRef}
+                className="visibility-dropdown"
+                role="menu"
+                aria-label={t("slicers.menuLabel")}
+                style={slicerMenuPosition}
+              >
+                {enabledSlicers.map((slicer) => (
+                  <button
+                    key={slicer.id}
+                    className="visibility-dropdown-action"
+                    type="button"
+                    role="menuitem"
+                    disabled={slicerSending}
+                    onClick={() => {
+                      setSlicerMenuOpen(false);
+                      onSendToSlicer?.(slicer.id);
+                    }}
+                  >
+                    <Send size={18} aria-hidden="true" />
+                    <strong>{slicer.name}</strong>
+                  </button>
+                ))}
+                <button
+                  className="visibility-dropdown-action"
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setSlicerMenuOpen(false);
+                    window.dispatchEvent(new Event("layerling:open-workspace-settings"));
+                  }}
+                >
+                  <Settings size={18} aria-hidden="true" />
+                  <strong>{t("slicers.configure")}</strong>
+                </button>
+              </div>,
+              document.body,
+            )
+          : null}
       </div>
       ) : null}
       {favoritesGroupShown && !favorites.floating && favoriteItems.length > 0 ? (
