@@ -3,10 +3,10 @@ import {
   APP_THEME_STORAGE_KEY,
   applyAppTheme,
   appThemePalette,
+  BLUE_GRAY_STYLESHEET_HREF,
+  BLUE_GRAY_STYLESHEET_ID,
   GRAPHITE_STYLESHEET_HREF,
   GRAPHITE_STYLESHEET_ID,
-  SILVER_STYLESHEET_HREF,
-  SILVER_STYLESHEET_ID,
   normalizeAppThemePreference,
   readStoredAppTheme,
   resolveAppTheme,
@@ -17,6 +17,7 @@ describe("application theme preference", () => {
   it("normalizes stored values and resolves the system theme", () => {
     expect(normalizeAppThemePreference("light")).toBe("light");
     expect(normalizeAppThemePreference("dark")).toBe("dark");
+    expect(normalizeAppThemePreference("silver")).toBe("system");
     expect(normalizeAppThemePreference("unexpected")).toBe("system");
     expect(resolveAppTheme("system", true)).toBe("dark");
     expect(resolveAppTheme("system", false)).toBe("light");
@@ -46,15 +47,15 @@ describe("application theme preference", () => {
     expect(appThemePalette("system")).toBe("default");
   });
 
-  it("offers silver as a light theme with a neutral palette", () => {
-    expect(normalizeAppThemePreference("silver")).toBe("silver");
-    expect(resolveAppTheme("silver", false)).toBe("light");
-    expect(resolveAppTheme("silver", true)).toBe("light");
-    expect(appThemePalette("silver")).toBe("silver");
+  it("offers blue-gray as a dark theme with a blue-gray palette", () => {
+    expect(normalizeAppThemePreference("blue-gray")).toBe("blue-gray");
+    expect(resolveAppTheme("blue-gray", false)).toBe("dark");
+    expect(resolveAppTheme("blue-gray", true)).toBe("dark");
+    expect(appThemePalette("blue-gray")).toBe("blue-gray");
     expect(appThemePalette("light")).toBe("default");
   });
 
-  it("links the graphite stylesheet only once graphite is chosen, and only once", () => {
+  it("links palette stylesheets only once chosen, and only once", () => {
     const appended: Array<{ id: string; rel: string; href: string }> = [];
     const root = { dataset: {} as Record<string, string>, style: {} as Record<string, string> };
     const fakeDocument = {
@@ -75,29 +76,29 @@ describe("application theme preference", () => {
       applyAppTheme("light", false);
       expect(root.dataset.palette).toBeUndefined();
       expect(root.dataset.theme).toBe("light");
-      applyAppTheme("silver", true);
-      applyAppTheme("silver", false);
+      applyAppTheme("blue-gray", true);
+      applyAppTheme("blue-gray", false);
       expect(appended).toEqual([
         { id: GRAPHITE_STYLESHEET_ID, rel: "stylesheet", href: GRAPHITE_STYLESHEET_HREF },
-        { id: SILVER_STYLESHEET_ID, rel: "stylesheet", href: SILVER_STYLESHEET_HREF },
+        { id: BLUE_GRAY_STYLESHEET_ID, rel: "stylesheet", href: BLUE_GRAY_STYLESHEET_HREF },
       ]);
-      expect(root.dataset).toMatchObject({ theme: "light", palette: "silver" });
+      expect(root.dataset).toMatchObject({ theme: "dark", palette: "blue-gray" });
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
-  it("links the graphite stylesheet from the site root, versioned with the app", async () => {
+  it("links the palette stylesheets from the site root, versioned with the app", async () => {
     // Relative, it resolved against the current URL and missed on any page not
     // at the root; unversioned, a cached copy from an older release could stay.
     expect(GRAPHITE_STYLESHEET_HREF.startsWith("/assets/theme/graphite-theme.css")).toBe(true);
-    expect(SILVER_STYLESHEET_HREF.startsWith("/assets/theme/silver-theme.css")).toBe(true);
+    expect(BLUE_GRAY_STYLESHEET_HREF.startsWith("/assets/theme/blue-gray-theme.css")).toBe(true);
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_APP_VERSION", "1.18.5");
     try {
       const theme = await import("@/lib/appTheme");
       expect(theme.GRAPHITE_STYLESHEET_HREF).toBe("/assets/theme/graphite-theme.css?v=1.18.5");
-      expect(theme.SILVER_STYLESHEET_HREF).toBe("/assets/theme/silver-theme.css?v=1.18.5");
+      expect(theme.BLUE_GRAY_STYLESHEET_HREF).toBe("/assets/theme/blue-gray-theme.css?v=1.18.5");
     } finally {
       vi.unstubAllEnvs();
       vi.resetModules();

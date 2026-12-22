@@ -35,21 +35,23 @@ describe("the guide in Graphite", () => {
   });
 });
 
-const silver = tokens(/:root\[data-theme="light"\]\[data-palette="silver"\]\s*\{([^}]*)\}/.exec(STYLE)?.[1] ?? "");
+const blueGray = tokens(/:root\[data-theme="dark"\]\[data-palette="blue-gray"\]\s*\{([^}]*)\}/.exec(STYLE)?.[1] ?? "");
 
-describe("the guide in Silver", () => {
-  it("sets the palette when Silver is the stored theme", () => {
-    expect(THEME_SCRIPT).toContain('t==="silver"');
-    expect(THEME_SCRIPT).toContain('dataset.palette="silver"');
+describe("the guide in Blue & dark gray", () => {
+  it("sets the palette when Blue & dark gray is the stored theme", () => {
+    expect(THEME_SCRIPT).toContain('t==="blue-gray"');
+    expect(THEME_SCRIPT).toContain('dataset.palette="blue-gray"');
   });
 
-  it("defines neutral grey tokens for the light theme", () => {
-    expect(Object.keys(silver).sort()).toEqual(["accent-ink", "card", "code", "edge", "ground", "ink", "muted", "tint"]);
-    for (const [name, value] of Object.entries(silver)) {
+  it("defines cool dark gray tokens and a blue accent for the dark theme", () => {
+    expect(Object.keys(blueGray).sort()).toEqual(["accent", "accent-ink", "card", "code", "edge", "ground", "ink", "muted", "tint"]);
+    for (const [name, value] of Object.entries(blueGray)) {
       const r = parseInt(value.slice(1, 3), 16);
-      const g = parseInt(value.slice(3, 5), 16);
       const b = parseInt(value.slice(5, 7), 16);
-      expect(r === g && g === b, `${name}: ${value} should be neutral grey`).toBe(true);
+      expect(b >= r, `${name}: ${value} should lean cool/blue, not warm`).toBe(true);
     }
+    const accentR = parseInt(blueGray.accent.slice(1, 3), 16);
+    const accentB = parseInt(blueGray.accent.slice(5, 7), 16);
+    expect(accentB).toBeGreaterThan(accentR + 100);
   });
 });

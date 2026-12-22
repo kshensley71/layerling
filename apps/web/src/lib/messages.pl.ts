@@ -28,7 +28,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "common.theme": "Motyw",
   "theme.short.system": "Systemowy",
   "theme.short.light": "Jasny",
-  "theme.short.silver": "Srebrny",
+  "theme.short.blueGray": "Niebieski i szary",
   "theme.short.dark": "Ciemny",
   "theme.short.graphite": "Grafitowy",
 
@@ -7265,7 +7265,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.theme": "Motyw",
   "workspace.themeSystem": "Systemowy",
   "workspace.themeLight": "Jasny",
-  "workspace.themeSilver": "Srebrny (neutralny jasny)",
+  "workspace.themeBlueGray": "Niebieski i ciemnoszary",
   "workspace.themeDark": "Ciemny",
   "workspace.themeGraphite": "Grafitowy (neutralny ciemny)",
   "workspace.toolbarSize": "Rozmiar elementów sterujących",

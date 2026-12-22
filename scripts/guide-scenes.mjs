@@ -735,14 +735,14 @@ scenes["settings-ribbon"] = async (ctx) => {
   await ctx.shot("settings-ribbon");
 };
 
-scenes["editor-silver"] = async (ctx) => {
+scenes["editor-blue-gray"] = async (ctx) => {
   // The theme is chosen before the one load of the editor, so no second load is needed.
-  await ctx.evaluate(`localStorage.setItem("layerling.theme", "silver"); true`);
+  await ctx.evaluate(`localStorage.setItem("layerling.theme", "blue-gray"); true`);
   try {
     await freshEditor(ctx);
     await sampleParts(ctx);
     await select(ctx, []);
-    await ctx.shot("editor-silver");
+    await ctx.shot("editor-blue-gray");
   } finally {
     await ctx.evaluate(`localStorage.setItem("layerling.theme", "light"); true`);
   }

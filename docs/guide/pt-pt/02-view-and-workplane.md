@@ -190,9 +190,9 @@ A roda dentada na barra de título ({{ui:editor.workspaceSettings}}) abre as def
 
 ### Aspeto: tema e cubo de vistas
 
-{{ui:workspace.theme}} define o esquema de cores de todo o programa: {{ui:workspace.themeSystem}} acompanha a definição do computador; as restantes opções são {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Também podes alterá-lo no canto superior direito do editor.
+{{ui:workspace.theme}} define o esquema de cores de todo o programa: {{ui:workspace.themeSystem}} acompanha a definição do computador; as restantes opções são {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Também podes alterá-lo no canto superior direito do editor.
 
-![O editor no esquema de cores Prata: superfícies em cinzento neutro e uma área de trabalho clara.](shot:editor-silver)
+![O editor no esquema de cores Prata: superfícies em cinzento neutro e uma área de trabalho clara.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} apresenta as imagens da biblioteca de formas com a cor inicial de cada forma: a cor do respetivo tipo ou a que guardaste com {{ui:inspector.saveDefaults}}. Desativa esta opção se preferires imagens cinzentas; o navegador memoriza a escolha.
 

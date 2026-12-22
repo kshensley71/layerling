@@ -190,9 +190,9 @@ Alanların üstündeki {{ui:workspace.search}}, alanını bilmeden bir ayarı bu
 
 ### Görünüm: tema ve görünüm küpü
 
-{{ui:workspace.theme}} tüm programın renk şemasını belirler: {{ui:workspace.themeSystem}} bilgisayarınızı izler, diğerleri {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} ve {{ui:workspace.themeGraphite}} seçenekleridir. Bunu düzenleyicinin sağ üstünden de değiştirebilirsiniz.
+{{ui:workspace.theme}} tüm programın renk şemasını belirler: {{ui:workspace.themeSystem}} bilgisayarınızı izler, diğerleri {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} ve {{ui:workspace.themeGraphite}} seçenekleridir. Bunu düzenleyicinin sağ üstünden de değiştirebilirsiniz.
 
-![Gümüş renk düzeninde düzenleyici: nötr gri yüzeyler ve açık bir çalışma alanı.](shot:editor-silver)
+![Gümüş renk düzeninde düzenleyici: nötr gri yüzeyler ve açık bir çalışma alanı.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}}, yeni bir şeklin başlangıç rengini şekil kitaplığındaki resimlere koyar (türünün rengini veya {{ui:inspector.saveDefaults}} ile kaydettiğiniz rengi). Gri resimleri tercih ediyorsanız kapatın; tarayıcınız bu seçimi hatırlar.
 

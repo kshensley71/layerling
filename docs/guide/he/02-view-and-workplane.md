@@ -190,9 +190,9 @@ summary: תנועה בסצנה, מבט ישר על הגוף, והנחת צורו
 
 ### מראה: ערכת נושא וקוביית תצוגה
 
-{{ui:workspace.theme}} קובע את ערכת הצבעים של כל התוכנה: {{ui:workspace.themeSystem}} עוקב אחרי המחשב שלכם, והאחרות הן {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} ו-{{ui:workspace.themeGraphite}}. אפשר לשנות אותה גם בפינה הימנית העליונה של העורך.
+{{ui:workspace.theme}} קובע את ערכת הצבעים של כל התוכנה: {{ui:workspace.themeSystem}} עוקב אחרי המחשב שלכם, והאחרות הן {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} ו-{{ui:workspace.themeGraphite}}. אפשר לשנות אותה גם בפינה הימנית העליונה של העורך.
 
-![העורך בערכת הצבעים כסף: משטחים אפורים ניטרליים ואזור עבודה בהיר.](shot:editor-silver)
+![העורך בערכת הצבעים כסף: משטחים אפורים ניטרליים ואזור עבודה בהיר.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} מציב בתמונות של ספריית הצורות את הצבע שבו מתחילה צורה חדשה (הצבע של סוגה, או הצבע ששמרתם עם {{ui:inspector.saveDefaults}}). כבו אותו אם אתם מעדיפים תמונות אפורות; הדפדפן זוכר את הבחירה.
 

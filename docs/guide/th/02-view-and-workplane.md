@@ -190,9 +190,9 @@ summary: การเลื่อนดูรอบฉาก การมอง�
 
 ### ลักษณะที่ปรากฏ: ธีมและคิวบ์มุมมอง
 
-{{ui:workspace.theme}} กำหนดชุดสีของโปรแกรมทั้งหมด {{ui:workspace.themeSystem}} จะปรับตามระบบของคอมพิวเตอร์ ส่วนตัวเลือกอื่นคือ {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} และ {{ui:workspace.themeGraphite}} นอกจากนี้คุณยังเปลี่ยนได้จากมุมขวาบนของหน้าแก้ไขอีกด้วย
+{{ui:workspace.theme}} กำหนดชุดสีของโปรแกรมทั้งหมด {{ui:workspace.themeSystem}} จะปรับตามระบบของคอมพิวเตอร์ ส่วนตัวเลือกอื่นคือ {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} และ {{ui:workspace.themeGraphite}} นอกจากนี้คุณยังเปลี่ยนได้จากมุมขวาบนของหน้าแก้ไขอีกด้วย
 
-![ตัวแก้ไขในชุดสีเงิน: พื้นผิวสีเทากลางและพื้นที่ทำงานสว่าง](shot:editor-silver)
+![ตัวแก้ไขในชุดสีเงิน: พื้นผิวสีเทากลางและพื้นที่ทำงานสว่าง](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} จะแสดงสีเริ่มต้นของรูปทรงใหม่ลงบนรูปตัวอย่างในคลังรูปทรง (ซึ่งเป็นสีประจำประเภทของรูปทรงนั้น หรือสีที่คุณบันทึกไว้ด้วย {{ui:inspector.saveDefaults}}) ปิดตัวเลือกนี้หากคุณชอบให้รูปตัวอย่างเป็นสีเทา เบราว์เซอร์จะจำค่าที่คุณเลือกไว้
 

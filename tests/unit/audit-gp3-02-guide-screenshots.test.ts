@@ -6,10 +6,10 @@ import { scenes } from "../../scripts/guide-scenes.mjs";
 const REPO_ROOT = resolve(__dirname, "../..");
 
 describe("audit gp3-02: guide-scenes theme restoration and guide-screenshots cleanup", () => {
-  it("restores light theme in editor-dark and editor-silver even when the scene fails", async () => {
+  it("restores light theme in editor-dark and editor-blue-gray even when the scene fails", async () => {
     for (const [sceneName, expectedTheme] of [
       ["editor-dark", "dark"],
-      ["editor-silver", "silver"],
+      ["editor-blue-gray", "blue-gray"],
     ] as const) {
       const evals: string[] = [];
       let gotoCalls = 0;
@@ -21,8 +21,8 @@ describe("audit gp3-02: guide-scenes theme restoration and guide-screenshots cle
         },
         async goto() {
           gotoCalls += 1;
-          // editor-dark calls goto once before setting dark theme, then once after; editor-silver calls goto after setting silver theme.
-          if ((sceneName === "editor-dark" && gotoCalls === 2) || sceneName === "editor-silver") {
+          // editor-dark calls goto once before setting dark theme, then once after; editor-blue-gray calls goto after setting blue-gray theme.
+          if ((sceneName === "editor-dark" && gotoCalls === 2) || sceneName === "editor-blue-gray") {
             throw new Error("simulated shot failure");
           }
         },

@@ -91,13 +91,13 @@ describe("audit gp2-05: second-pass guide, README, and docs regressions", () => 
     expect(hits).toEqual([]);
   });
 
-  it("lists silver under LAYERLING_DEFAULT_THEME and documents LAYERLING_EMBED_HOST_ORIGINS in all README*.md files", () => {
+  it("lists blue-gray under LAYERLING_DEFAULT_THEME and documents LAYERLING_EMBED_HOST_ORIGINS in all README*.md files", () => {
     const readmes = readdirSync(ROOT).filter((name) => /^README(?:\.[a-z-]+)?\.md$/.test(name));
     expect(readmes.length).toBe(11);
     for (const name of readmes) {
       const text = readFileSync(join(ROOT, name), "utf8");
       const themeLine = text.split("\n").find((line) => line.includes("LAYERLING_DEFAULT_THEME"));
-      expect(themeLine, `${name} LAYERLING_DEFAULT_THEME line`).toContain("`silver`");
+      expect(themeLine, `${name} LAYERLING_DEFAULT_THEME line`).toContain("`blue-gray`");
       expect(text, `${name} LAYERLING_EMBED_HOST_ORIGINS`).toContain("LAYERLING_EMBED_HOST_ORIGINS");
       expect(text, `${name} LAYERLING_ALLOWED_DEV_ORIGINS`).toContain("LAYERLING_ALLOWED_DEV_ORIGINS");
     }

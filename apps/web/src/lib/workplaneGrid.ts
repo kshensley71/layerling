@@ -131,13 +131,13 @@ function baseWorkplaneGridPalette(theme: ResolvedAppTheme, configuredColor: stri
       border: { color: "#c8c8c8", opacity: 0.88 },
     };
   }
-  if (theme === "light" && palette === "silver") {
-    // Neutral grey lines on a light grey ground, no warm sepia cast.
+  if (theme === "dark" && palette === "blue-gray") {
+    // Crisp CAD blue lines on a cool dark grey ground.
     return {
-      minor: { color: "#b8b8b8", opacity: 0.55 },
-      major: { color: "#8c8c8c", opacity: 0.72 },
-      axis: { color: "#5c5c5c", opacity: 0.88 },
-      border: { color: "#787878", opacity: 0.9 },
+      minor: { color: "#4c6a96", opacity: 0.45 },
+      major: { color: "#5b8fd9", opacity: 0.72 },
+      axis: { color: "#60a5fa", opacity: 0.94 },
+      border: { color: "#3b82f6", opacity: 0.9 },
     };
   }
   if (theme === "dark") {
@@ -173,13 +173,11 @@ export function workplaneThemePalette(
       grid: workplaneGridPalette("dark", configuredGridColor, "graphite", configuredMajorColor),
     };
   }
-  if (theme === "light" && palette === "silver") {
-    const background = configuredBackground.toLowerCase() === DEFAULT_WORKPLANE_BACKGROUND ? "#f5f5f5" : configuredBackground;
-    const surface = configuredSurface.toLowerCase() === DEFAULT_WORKPLANE_SURFACE_COLOR ? "#ececec" : configuredSurface;
+  if (theme === "dark" && palette === "blue-gray") {
     return {
-      sceneBackground: background,
-      surface: { color: surface, opacity: 0.72 },
-      grid: workplaneGridPalette("light", configuredGridColor, "silver", configuredMajorColor),
+      sceneBackground: "#181b22",
+      surface: { color: "#262b36", opacity: 0.9 },
+      grid: workplaneGridPalette("dark", configuredGridColor, "blue-gray", configuredMajorColor),
     };
   }
   return theme === "dark"

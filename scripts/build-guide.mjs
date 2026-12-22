@@ -679,10 +679,10 @@ export const STYLE = `
   --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
   --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
-/* Silver is the light theme with the warm beige/sepia turned neutral grey; the orange accent stays. */
-:root[data-theme="light"][data-palette="silver"] {
-  --ground: #f5f5f5; --card: #ffffff; --ink: #242424; --muted: #5a5a5a; --edge: #dcdcdc;
-  --accent-ink: #ffffff; --tint: #ededed; --code: #efefef;
+/* Blue & dark gray is the dark theme with cool dark grey surfaces and crisp blue accents. */
+:root[data-theme="dark"][data-palette="blue-gray"] {
+  --ground: #16181d; --card: #1e2128; --ink: #e6eaf0; --muted: #949ba8; --edge: #303540;
+  --accent: #4da3ff; --accent-ink: #0c1422; --tint: #252a34; --code: #242832;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
@@ -752,7 +752,8 @@ aside.tip > :last-child { margin-bottom: 0; }
 .card-icon img { width: 30px; height: 30px; object-fit: contain; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card-icon { background: #ece4d6; border-color: transparent; } }
 :root[data-theme="dark"] .card-icon { background: #ece4d6; border-color: transparent; }
-:root[data-theme="dark"][data-palette="graphite"] .card-icon { background: #e4e4e4; }
+:root[data-theme="dark"][data-palette="graphite"] .card-icon,
+:root[data-theme="dark"][data-palette="blue-gray"] .card-icon { background: #e4e4e4; }
 .card-title { font-size: 17px; font-weight: 700; line-height: 1.35; }
 .card-title strong.ui { white-space: normal; }
 .card-keys { margin-inline-start: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
@@ -831,7 +832,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"], :root[data-theme="light"][data-palette="silver"] {
+  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"], :root[data-theme="dark"][data-palette="blue-gray"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -1033,7 +1034,7 @@ function searchForm(strings, language) {
   return `<form class="guide-search" id="guide-search" role="search" data-index="/${strings.dir}/search-index.json" data-nothing="${escapeHtml(strings.searchNothing)}" data-umlauts="${LANGUAGE_INFO[language].asciiUmlauts ? "true" : "false"}"><input type="search" id="guide-search-input" name="q" placeholder="${escapeHtml(strings.search)}" aria-label="${escapeHtml(strings.search)}" aria-controls="guide-results" aria-expanded="false" autocomplete="off" spellcheck="false"><div class="guide-results" id="guide-results" hidden></div></form>`;
 }
 
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}else if(t==="silver"){document.documentElement.dataset.theme="light";document.documentElement.dataset.palette="silver"}}catch(e){}`;
+export const THEME_SCRIPT = `try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}else if(t==="blue-gray"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="blue-gray"}}catch(e){}`;
 
 /** The alternates with the English page as x-default too, the one for every language not among them (Antigravity). */
 export function withDefaultLanguage(alternates) {

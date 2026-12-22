@@ -190,9 +190,9 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 ### 外観：テーマとビューキューブ
 
-{{ui:workspace.theme}}はプログラム全体の色合いを決めます：{{ui:workspace.themeSystem}}はコンピューターの設定に合わせ、ほかには{{ui:workspace.themeLight}}、{{ui:workspace.themeSilver}}、{{ui:workspace.themeDark}}、{{ui:workspace.themeGraphite}}があります。エディターの右上でも変えられます。
+{{ui:workspace.theme}}はプログラム全体の色合いを決めます：{{ui:workspace.themeSystem}}はコンピューターの設定に合わせ、ほかには{{ui:workspace.themeLight}}、{{ui:workspace.themeBlueGray}}、{{ui:workspace.themeDark}}、{{ui:workspace.themeGraphite}}があります。エディターの右上でも変えられます。
 
-![シルバーのカラースキームのエディター。ニュートラルなグレーの面と明るい作業エリアです。](shot:editor-silver)
+![シルバーのカラースキームのエディター。ニュートラルなグレーの面と明るい作業エリアです。](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}}は、新しいシェイプが最初につく色（その種類の色、または{{ui:inspector.saveDefaults}}で保存した色）をシェイプライブラリの絵にもつけます。灰色の絵のほうがよいときはオフにしてください。ブラウザーがこの選択をおぼえておきます。
 

@@ -16,7 +16,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "common.theme": "Tema",
   "theme.short.system": "System",
   "theme.short.light": "Ljust",
-  "theme.short.silver": "Silver",
+  "theme.short.blueGray": "Blå & grå",
   "theme.short.dark": "Mörkt",
   "theme.short.graphite": "Grafit",
 
@@ -7025,7 +7025,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.theme": "Tema",
   "workspace.themeSystem": "System",
   "workspace.themeLight": "Ljust",
-  "workspace.themeSilver": "Silver (neutral ljus)",
+  "workspace.themeBlueGray": "Blå & mörkgrå",
   "workspace.themeDark": "Mörkt",
   "workspace.themeGraphite": "Grafit (neutralt mörkt)",
   "workspace.toolbarSize": "Kontrollernas storlek",

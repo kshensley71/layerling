@@ -190,9 +190,9 @@ L’ingranaggio nella riga del titolo ({{ui:editor.workspaceSettings}}) apre le 
 
 ### Aspetto: tema e cubo di visualizzazione
 
-{{ui:workspace.theme}} imposta la combinazione di colori dell’intero programma: {{ui:workspace.themeSystem}} segue le impostazioni del computer; le altre opzioni sono {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Puoi cambiare tema anche in alto a destra nell’editor.
+{{ui:workspace.theme}} imposta la combinazione di colori dell’intero programma: {{ui:workspace.themeSystem}} segue le impostazioni del computer; le altre opzioni sono {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Puoi cambiare tema anche in alto a destra nell’editor.
 
-![L'editor con lo schema colori Argento: superfici di un grigio neutro e area di lavoro chiara.](shot:editor-silver)
+![L'editor con lo schema colori Argento: superfici di un grigio neutro e area di lavoro chiara.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} mostra nelle anteprime della libreria delle forme il colore iniziale di ogni nuova forma (quello predefinito per il suo tipo oppure quello salvato con {{ui:inspector.saveDefaults}}). Disattivalo se preferisci anteprime grigie; il browser ricorda la scelta.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { graphiteThemeCss, silverThemeCss } from "../../scripts/generate-graphite-theme.mjs";
+import { blueGrayThemeCss, graphiteThemeCss } from "../../scripts/generate-graphite-theme.mjs";
 
 describe("audit gp2-02: generate-graphite-theme CSS block parser", () => {
   it("ignores braces inside top-level comments and quoted strings and terminates on unclosed comments", () => {
@@ -18,8 +18,8 @@ describe("audit gp2-02: generate-graphite-theme CSS block parser", () => {
     expect(graphiteThemeCss(css)).toContain(
       '@container workplane (max-height: 600px){:where(html[data-theme="dark"][data-palette="graphite"]) .bar{background:#262626;color:#5a3917}}',
     );
-    expect(silverThemeCss(css)).toContain(
-      '@container workplane (max-height: 600px){:where(html[data-theme="light"][data-palette="silver"]) .bar{background:#212121;color:#393939}}',
+    expect(blueGrayThemeCss(css)).toContain(
+      '@container workplane (max-height: 600px){:where(html[data-theme="dark"][data-palette="blue-gray"]) .bar{background:#23252a;color:#155099}}',
     );
   });
 });

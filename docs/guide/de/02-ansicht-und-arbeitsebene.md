@@ -190,9 +190,9 @@ Das Zahnrad in der Titelzeile ({{ui:editor.workspaceSettings}}) öffnet die Eins
 
 ### Darstellung: Thema und Ansichtswürfel
 
-{{ui:workspace.theme}} legt das Farbschema des ganzen Programms fest: {{ui:workspace.themeSystem}} folgt deinem Rechner, dazu kommen {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} und {{ui:workspace.themeGraphite}}. Du kannst es auch oben rechts im Editor ändern.
+{{ui:workspace.theme}} legt das Farbschema des ganzen Programms fest: {{ui:workspace.themeSystem}} folgt deinem Rechner, dazu kommen {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} und {{ui:workspace.themeGraphite}}. Du kannst es auch oben rechts im Editor ändern.
 
-![Der Editor im Farbschema Silber: neutral graue Flächen und ein heller Arbeitsbereich.](shot:editor-silver)
+![Der Editor im Farbschema Silber: neutral graue Flächen und ein heller Arbeitsbereich.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} zeigt auf den Bildern der Formenbibliothek die Farbe, in der eine neue Form beginnt (die Farbe ihrer Art oder die, die du mit {{ui:inspector.saveDefaults}} gespeichert hast). Schalte es aus, wenn dir graue Bilder lieber sind; dein Browser merkt sich die Wahl.
 

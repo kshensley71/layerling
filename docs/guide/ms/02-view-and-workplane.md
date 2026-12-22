@@ -190,9 +190,9 @@ Ikon gear dalam baris tajuk ({{ui:editor.workspaceSettings}}) membuka tetapan. D
 
 ### Penampilan: tema dan kiub paparan
 
-{{ui:workspace.theme}} menetapkan skema warna keseluruhan program: {{ui:workspace.themeSystem}} mengikut komputer anda, yang lain ialah {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} dan {{ui:workspace.themeGraphite}}. Anda juga boleh menukarnya di bahagian atas kanan editor.
+{{ui:workspace.theme}} menetapkan skema warna keseluruhan program: {{ui:workspace.themeSystem}} mengikut komputer anda, yang lain ialah {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} dan {{ui:workspace.themeGraphite}}. Anda juga boleh menukarnya di bahagian atas kanan editor.
 
-![Editor dalam skema warna Perak: permukaan kelabu neutral dan kawasan kerja yang cerah.](shot:editor-silver)
+![Editor dalam skema warna Perak: permukaan kelabu neutral dan kawasan kerja yang cerah.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} meletakkan warna permulaan sesuatu bentuk pada gambar pustaka bentuk (warna jenisnya, atau warna yang anda simpan dengan {{ui:inspector.saveDefaults}}). Matikannya jika anda lebih suka gambar kelabu; pelayar anda mengingati pilihan ini.
 

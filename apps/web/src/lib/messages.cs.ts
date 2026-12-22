@@ -274,7 +274,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "common.theme": "Barevný motiv",
   "theme.short.system": "Podle systému",
   "theme.short.light": "Světlý",
-  "theme.short.silver": "Stříbrný",
+  "theme.short.blueGray": "Modrá a šedá",
   "theme.short.dark": "Tmavý",
   "theme.short.graphite": "Grafitový",
 
@@ -7109,7 +7109,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.theme": "Barevný motiv",
   "workspace.themeSystem": "Podle systému",
   "workspace.themeLight": "Světlý",
-  "workspace.themeSilver": "Stříbrný (neutrální světlý)",
+  "workspace.themeBlueGray": "Modrá a tmavě šedá",
   "workspace.themeDark": "Tmavý",
   "workspace.themeGraphite": "Grafitový (neutrální tmavý)",
   "workspace.toolbarSize": "Velikost ovládacích prvků",

@@ -21,7 +21,7 @@ export const MESSAGES_EN = {
   "common.theme": "Theme",
   "theme.short.system": "System",
   "theme.short.light": "Light",
-  "theme.short.silver": "Silver",
+  "theme.short.blueGray": "Blue & gray",
   "theme.short.dark": "Dark",
   "theme.short.graphite": "Graphite",
 
@@ -6953,7 +6953,7 @@ export const MESSAGES_EN = {
   "workspace.theme": "Theme",
   "workspace.themeSystem": "System",
   "workspace.themeLight": "Light",
-  "workspace.themeSilver": "Silver (neutral light)",
+  "workspace.themeBlueGray": "Blue & dark gray",
   "workspace.themeDark": "Dark",
   "workspace.themeGraphite": "Graphite (neutral dark)",
   "workspace.toolbarSize": "Control size",

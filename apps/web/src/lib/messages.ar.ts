@@ -30,7 +30,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "common.theme": "نظام الألوان",
   "theme.short.system": "النظام",
   "theme.short.light": "فاتح",
-  "theme.short.silver": "فضي",
+  "theme.short.blueGray": "أزرق ورمادي",
   "theme.short.dark": "داكن",
   "theme.short.graphite": "غرافيت",
 
@@ -7488,7 +7488,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.theme": "نظام الألوان",
   "workspace.themeSystem": "النظام",
   "workspace.themeLight": "فاتح",
-  "workspace.themeSilver": "فضي (فاتح محايد)",
+  "workspace.themeBlueGray": "أزرق ورمادي داكن",
   "workspace.themeDark": "داكن",
   "workspace.themeGraphite": "غرافيت (داكن محايد)",
   "workspace.toolbarSize": "حجم عناصر التحكم",

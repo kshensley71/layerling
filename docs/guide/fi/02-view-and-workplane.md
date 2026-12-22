@@ -190,9 +190,9 @@ Alueiden yläpuolella oleva {{ui:workspace.search}} löytää asetuksen ilman, e
 
 ### Ulkoasu: teema ja näkymäkuutio
 
-{{ui:workspace.theme}} asettaa koko ohjelman värityksen: {{ui:workspace.themeSystem}} noudattaa tietokoneesi asetusta, ja muut vaihtoehdot ovat {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} ja {{ui:workspace.themeGraphite}}. Voit vaihtaa sen myös muokkaimen oikeassa yläkulmassa.
+{{ui:workspace.theme}} asettaa koko ohjelman värityksen: {{ui:workspace.themeSystem}} noudattaa tietokoneesi asetusta, ja muut vaihtoehdot ovat {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} ja {{ui:workspace.themeGraphite}}. Voit vaihtaa sen myös muokkaimen oikeassa yläkulmassa.
 
-![Editori Hopea-värimaailmassa: neutraalit harmaat pinnat ja vaalea työalue.](shot:editor-silver)
+![Editori Hopea-värimaailmassa: neutraalit harmaat pinnat ja vaalea työalue.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} näyttää muotokirjaston kuvissa värin, jolla uusi muoto alkaa (sen oman tyypin värin tai sen, jonka tallensit painikkeella {{ui:inspector.saveDefaults}}). Kytke se pois päältä, jos haluat mieluummin harmaat kuvat; selaimesi muistaa valinnan.
 

@@ -190,9 +190,9 @@ A engrenagem na linha do título ({{ui:editor.workspaceSettings}}) abre as confi
 
 ### Aparência: tema e cubo de visualização
 
-{{ui:workspace.theme}} define o esquema de cores do programa inteiro: {{ui:workspace.themeSystem}} acompanha o seu computador; os outros são {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Você também pode trocá-lo no canto superior direito do editor.
+{{ui:workspace.theme}} define o esquema de cores do programa inteiro: {{ui:workspace.themeSystem}} acompanha o seu computador; os outros são {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Você também pode trocá-lo no canto superior direito do editor.
 
-![O editor no esquema de cores Prata: superfícies em cinza neutro e uma área de trabalho clara.](shot:editor-silver)
+![O editor no esquema de cores Prata: superfícies em cinza neutro e uma área de trabalho clara.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} coloca a cor com que uma nova forma começa nas imagens da biblioteca de formas (a cor do tipo dela, ou a que você salvou com {{ui:inspector.saveDefaults}}). Desligue se preferir imagens em cinza; o navegador se lembra da escolha.
 

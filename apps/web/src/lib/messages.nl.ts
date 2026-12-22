@@ -20,7 +20,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "common.theme": "Thema",
   "theme.short.system": "Systeem",
   "theme.short.light": "Licht",
-  "theme.short.silver": "Zilver",
+  "theme.short.blueGray": "Blauw & grijs",
   "theme.short.dark": "Donker",
   "theme.short.graphite": "Grafiet",
 
@@ -6953,7 +6953,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.theme": "Thema",
   "workspace.themeSystem": "Systeem",
   "workspace.themeLight": "Licht",
-  "workspace.themeSilver": "Zilver (neutraal licht)",
+  "workspace.themeBlueGray": "Blauw & donkergrijs",
   "workspace.themeDark": "Donker",
   "workspace.themeGraphite": "Grafiet (neutraal donker)",
   "workspace.toolbarSize": "Grootte van de bedieningselementen",

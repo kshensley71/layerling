@@ -234,9 +234,9 @@ const GRID_BLOCK_PRESETS = ["1 mm", "2.5 mm", "5 mm", "10 mm", "20 mm", "50 mm",
 const THEME_LABEL_KEYS: Record<AppThemePreference, MessageKey> = {
   system: "workspace.themeSystem",
   light: "workspace.themeLight",
-  silver: "workspace.themeSilver",
   dark: "workspace.themeDark",
   graphite: "workspace.themeGraphite",
+  "blue-gray": "workspace.themeBlueGray",
 };
 
 const TOOLBAR_SIZE_LABEL_KEYS: Record<ToolbarSize, MessageKey> = {

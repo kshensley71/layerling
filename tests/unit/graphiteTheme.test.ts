@@ -1,14 +1,14 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  blueGrayColor,
+  blueGraySelector,
+  blueGrayThemeCss,
   graphiteColors,
   graphiteGrey,
   graphiteSelector,
   graphiteThemeCss,
   readGraphiteSources,
-  silverGrey,
-  silverSelector,
-  silverThemeCss,
 } from "../../scripts/generate-graphite-theme.mjs";
 
 const root = path.resolve(__dirname, "../..");
@@ -62,29 +62,32 @@ describe("graphite theme", () => {
   });
 });
 
-describe("silver theme (neutral light)", () => {
-  it("only matches in silver and never adds specificity", () => {
-    expect(silverSelector('html[data-theme="light"] .panel')).toBe('html[data-theme="light"]:where([data-palette="silver"]) .panel');
-    expect(silverSelector(":root")).toBe(':root:where([data-theme="light"][data-palette="silver"])');
-    expect(silverSelector("html")).toBe('html:where([data-theme="light"][data-palette="silver"])');
-    expect(silverSelector(".inspector .label:hover")).toBe(':where(html[data-theme="light"][data-palette="silver"]) .inspector .label:hover');
+describe("blue-gray theme (cool dark gray with blue accents)", () => {
+  it("only matches in blue-gray and never adds specificity", () => {
+    expect(blueGraySelector('html[data-theme="dark"] .panel')).toBe('html[data-theme="dark"]:where([data-palette="blue-gray"]) .panel');
+    expect(blueGraySelector(":root")).toBe(':root:where([data-theme="dark"][data-palette="blue-gray"])');
+    expect(blueGraySelector("html")).toBe('html:where([data-theme="dark"][data-palette="blue-gray"])');
+    expect(blueGraySelector(".inspector .label:hover")).toBe(':where(html[data-theme="dark"][data-palette="blue-gray"]) .inspector .label:hover');
   });
 
-  it("leaves no warm sepia/beige in its repeated rules and skips dark-only rules", () => {
-    const generated = silverThemeCss(source);
+  it("leaves no warm sepia/beige in its repeated rules and skips light-only rules", () => {
+    const generated = blueGrayThemeCss(source);
     expect(generated).not.toContain(") [data-theme=");
     expect(warmNeutralsIn(generated)).toEqual([]);
-    expect(generated).not.toContain('html[data-theme="dark"]');
-    expect(generated).toContain(':where([data-theme="light"][data-palette="silver"])');
+    expect(generated).not.toContain('html[data-theme="light"]');
+    expect(generated).toContain('html[data-theme="dark"]:where([data-palette="blue-gray"])');
   });
 
-  it("turns the light theme's dark brown ink grey, but keeps the strong dark orange accent", () => {
-    // The icons of the view controls (rgb(90, 57, 23)) stayed brown: Graphite counts it as an accent.
-    expect(graphiteGrey(90, 57, 23)).toBeNull();
-    expect(silverGrey(90, 57, 23)).toEqual([57, 57, 57]);
-    expect(silverGrey(122, 77, 19)).not.toBeNull();
-    expect(silverGrey(138, 74, 0)).toBeNull();
-    expect(silverGrey(173, 89, 0)).toBeNull();
-    expect(silverThemeCss(source)).not.toMatch(/rgb\(90, 57, 23\)|#5a3917/i);
+  it("turns warm dark neutrals cool gray and shifts warm orange accents to blue", () => {
+    expect(graphiteColors("#2b2116", blueGrayColor)).toBe("#23252a");
+    const blueAccent = blueGrayColor(221, 121, 6);
+    expect(blueAccent).not.toBeNull();
+    // Blue channel dominates red and green on rotated accents.
+    expect(blueAccent![2]).toBeGreaterThan(blueAccent![0]);
+    expect(blueAccent![2]).toBeGreaterThan(blueAccent![1]);
+    expect(graphiteColors("#dd7906", blueGrayColor)).toBe("#2a86f6");
+    // Cool colours and true greys pass through untouched.
+    expect(blueGrayColor(105, 217, 255)).toBeNull();
+    expect(blueGrayColor(45, 45, 45)).toBeNull();
   });
 });

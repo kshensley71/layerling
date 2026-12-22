@@ -190,9 +190,9 @@ The cogwheel in the title row ({{ui:editor.workspaceSettings}}) opens the settin
 
 ### Appearance: theme and view cube
 
-{{ui:workspace.theme}} sets the colour scheme of the whole program: {{ui:workspace.themeSystem}} follows your computer, the others are {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} and {{ui:workspace.themeGraphite}}. You can also change it at the top right of the editor.
+{{ui:workspace.theme}} sets the colour scheme of the whole program: {{ui:workspace.themeSystem}} follows your computer, the others are {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} and {{ui:workspace.themeGraphite}}. You can also change it at the top right of the editor.
 
-![The editor in the Silver colour scheme: neutral grey surfaces and a light work area.](shot:editor-silver)
+![The editor in the Blue & dark gray colour scheme: cool dark grey surfaces with blue accents.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} puts the colour a new shape starts with on the pictures of the shape library (the colour of its kind, or the one you saved with {{ui:inspector.saveDefaults}}). Switch it off if you prefer grey pictures; your browser remembers the choice.
 
@@ -228,7 +228,7 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 
 ![The settings under Appearance: background and workplane colours for the light theme, and the switch for edge lines on all bodies.](shot:settings-appearance)
 
-![The editor in the dark colour scheme. You set the colour scheme at the top right: System, Light, Silver, Dark or Graphite.](shot:editor-dark)
+![The editor in the dark colour scheme. You set the colour scheme at the top right: System, Light, Blue & dark gray, Dark or Graphite.](shot:editor-dark)
 
 ### Appearance: axis arrows and edge lines
 

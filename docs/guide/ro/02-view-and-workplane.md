@@ -190,9 +190,9 @@ Roata dințată din rândul de titlu ({{ui:editor.workspaceSettings}}) deschide 
 
 ### Aspect: temă și cub de vizualizare
 
-{{ui:workspace.theme}} stabilește schema de culori a întregului program: {{ui:workspace.themeSystem}} urmează calculatorul tău, celelalte sunt {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} și {{ui:workspace.themeGraphite}}. O poți schimba și în dreapta sus în editor.
+{{ui:workspace.theme}} stabilește schema de culori a întregului program: {{ui:workspace.themeSystem}} urmează calculatorul tău, celelalte sunt {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} și {{ui:workspace.themeGraphite}}. O poți schimba și în dreapta sus în editor.
 
-![Editorul în schema de culori Argintiu: suprafețe gri neutre și o zonă de lucru deschisă.](shot:editor-silver)
+![Editorul în schema de culori Argintiu: suprafețe gri neutre și o zonă de lucru deschisă.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} pune culoarea cu care pornește o formă nouă pe imaginile din biblioteca de forme (culoarea tipului ei sau cea salvată cu {{ui:inspector.saveDefaults}}). Oprește-l dacă preferi imagini gri; browserul își amintește alegerea.
 

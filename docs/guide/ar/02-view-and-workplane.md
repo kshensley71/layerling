@@ -190,9 +190,9 @@ summary: التنقل حول المشهد، النظر مباشرة، ووضع �
 
 ### المظهر: نظام الألوان ومكعب العرض
 
-يضبط {{ui:workspace.theme}} ألوان البرنامج كله: {{ui:workspace.themeSystem}} يتبع جهاز الكمبيوتر، والخيارات الأخرى {{ui:workspace.themeLight}} و{{ui:workspace.themeSilver}} و{{ui:workspace.themeDark}} و{{ui:workspace.themeGraphite}}. ويمكنك تغييره أيضًا في أعلى يمين المحرر.
+يضبط {{ui:workspace.theme}} ألوان البرنامج كله: {{ui:workspace.themeSystem}} يتبع جهاز الكمبيوتر، والخيارات الأخرى {{ui:workspace.themeLight}} و{{ui:workspace.themeBlueGray}} و{{ui:workspace.themeDark}} و{{ui:workspace.themeGraphite}}. ويمكنك تغييره أيضًا في أعلى يمين المحرر.
 
-![المحرّر بنظام الألوان الفضي: أسطح رمادية محايدة ومنطقة عمل فاتحة.](shot:editor-silver)
+![المحرّر بنظام الألوان الفضي: أسطح رمادية محايدة ومنطقة عمل فاتحة.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} يضع على صور مكتبة الأشكال اللون الذي يبدأ به الشكل الجديد (لون نوعه، أو اللون الذي حفظته بـ{{ui:inspector.saveDefaults}}). أوقفه إذا كنت تفضّل الصور الرمادية؛ ويتذكر متصفحك اختيارك.
 

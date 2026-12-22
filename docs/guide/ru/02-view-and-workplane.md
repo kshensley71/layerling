@@ -190,9 +190,9 @@ summary: Как перемещаться по сцене, смотреть пр�
 
 ### Внешний вид: тема и куб
 
-{{ui:workspace.theme}} задаёт цветовую схему всей программы: {{ui:workspace.themeSystem}} следует за компьютером, остальные — {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} и {{ui:workspace.themeGraphite}}. Её можно сменить и справа вверху в редакторе.
+{{ui:workspace.theme}} задаёт цветовую схему всей программы: {{ui:workspace.themeSystem}} следует за компьютером, остальные — {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} и {{ui:workspace.themeGraphite}}. Её можно сменить и справа вверху в редакторе.
 
-![Редактор в цветовой схеме «Серебро»: нейтральные серые поверхности и светлая рабочая область.](shot:editor-silver)
+![Редактор в цветовой схеме «Серебро»: нейтральные серые поверхности и светлая рабочая область.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} показывает на картинках библиотеки фигур цвет, с которого начинается новая фигура (цвет её вида или тот, что вы сохранили через {{ui:inspector.saveDefaults}}). Выключите, если предпочитаете серые картинки; браузер запомнит выбор.
 

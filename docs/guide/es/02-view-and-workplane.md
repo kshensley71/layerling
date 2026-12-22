@@ -190,9 +190,9 @@ La rueda dentada de la fila del título ({{ui:editor.workspaceSettings}}) abre l
 
 ### Aspecto: tema y cubo de vista
 
-{{ui:workspace.theme}} elige la combinación de colores de todo el programa: {{ui:workspace.themeSystem}} sigue la de tu ordenador, y las demás son {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} y {{ui:workspace.themeGraphite}}. También puedes cambiarla arriba a la derecha del editor.
+{{ui:workspace.theme}} elige la combinación de colores de todo el programa: {{ui:workspace.themeSystem}} sigue la de tu ordenador, y las demás son {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} y {{ui:workspace.themeGraphite}}. También puedes cambiarla arriba a la derecha del editor.
 
-![El editor con el esquema de color Plata: superficies de gris neutro y un área de trabajo clara.](shot:editor-silver)
+![El editor con el esquema de color Plata: superficies de gris neutro y un área de trabajo clara.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} pone en las imágenes de la biblioteca de formas el color con el que empieza una forma nueva (el de su tipo, o el que guardaste con {{ui:inspector.saveDefaults}}). Desactívalo si prefieres las imágenes en gris; el navegador recuerda lo que elijas.
 

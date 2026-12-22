@@ -190,9 +190,9 @@ La roue dentée dans la ligne du titre ({{ui:editor.workspaceSettings}}) ouvre l
 
 ### Apparence : thème et cube de vue
 
-{{ui:workspace.theme}} définit la palette de couleurs de tout le programme : {{ui:workspace.themeSystem}} suit votre ordinateur, les autres sont {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} et {{ui:workspace.themeGraphite}}. Vous pouvez aussi la changer en haut à droite de l'éditeur.
+{{ui:workspace.theme}} définit la palette de couleurs de tout le programme : {{ui:workspace.themeSystem}} suit votre ordinateur, les autres sont {{ui:workspace.themeLight}}, {{ui:workspace.themeBlueGray}}, {{ui:workspace.themeDark}} et {{ui:workspace.themeGraphite}}. Vous pouvez aussi la changer en haut à droite de l'éditeur.
 
-![L'éditeur dans le thème Argent : surfaces d'un gris neutre et zone de travail claire.](shot:editor-silver)
+![L'éditeur dans le thème Argent : surfaces d'un gris neutre et zone de travail claire.](shot:editor-blue-gray)
 
 {{ui:workspace.shapeColors}} met la couleur avec laquelle commence une nouvelle forme sur les images de la bibliothèque de formes (la couleur de son type, ou celle que vous avez enregistrée avec {{ui:inspector.saveDefaults}}). Désactivez-le si vous préférez des images grises ; votre navigateur se souvient du choix.
 
