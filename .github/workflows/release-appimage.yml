@@ -1,0 +1,61 @@
+name: Release AppImage
+
+# Builds the self-contained 3D Builder Linux AppImage and uploads it to the
+# target GitHub release using GITHUB_TOKEN. Runs automatically when a release
+# is published, or manually via "Run workflow" for an existing release tag.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing GitHub release tag to upload the AppImage to (e.g., Early or v1.210.0)"
+        required: true
+        default: "Early"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-appimage-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Build & upload Linux AppImage
+    runs-on: ubuntu-24.04
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Install desktop dependencies
+        working-directory: apps/desktop
+        run: npm ci
+
+      - name: Build Linux AppImage
+        run: npm run desktop:appimage
+
+      - name: Upload AppImage to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          files=(dist-desktop/*.AppImage)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::No .AppImage artifact found in dist-desktop/"
+            exit 1
+          fi
+          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
