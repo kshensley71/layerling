@@ -872,8 +872,9 @@ export function SecondaryToolbar({
   const slicerSettings = useSlicerSettings();
   const enabledSlicers = enabledSlicersOf(slicerSettings);
   const [slicerMenuOpen, setSlicerMenuOpen] = useState(false);
+  const [slicerMenuTriggerId, setSlicerMenuTriggerId] = useState<string | null>(null);
   const [slicerMenuPosition, setSlicerMenuPosition] = useState({ top: 0, left: 0 });
-  const slicerTriggerRef = useRef<HTMLButtonElement>(null);
+  const slicerActiveTriggerRef = useRef<HTMLButtonElement | null>(null);
   const slicerDropdownRef = useRef<HTMLDivElement>(null);
   const [sketchSvgMenuOpen, setSketchSvgMenuOpen] = useState(false);
   const [sketchSvgMenuPosition, setSketchSvgMenuPosition] = useState({ top: 0, left: 0 });
@@ -1218,24 +1219,31 @@ export function SecondaryToolbar({
       });
     }
     setShapesOpen(false);
-    setSlicerMenuOpen(false);
+    closeSlicerMenu();
     onTopPanel(null);
     setVisibilityOpen(true);
+  };
+  const closeSlicerMenu = () => {
+    slicerActiveTriggerRef.current = null;
+    setSlicerMenuTriggerId(null);
+    setSlicerMenuOpen(false);
   };
   useEffect(() => {
     if (!slicerMenuOpen) return;
     const closeOnPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (!slicerTriggerRef.current?.contains(target) && !slicerDropdownRef.current?.contains(target)) {
-        setSlicerMenuOpen(false);
+      const inAnySlicerTrigger = target instanceof Element
+        && Boolean(target.closest('[data-favorite-id="send-to-slicer"], [data-favorite-id="print-send-to-slicer"]'));
+      if (!slicerActiveTriggerRef.current?.contains(target) && !inAnySlicerTrigger && !slicerDropdownRef.current?.contains(target)) {
+        closeSlicerMenu();
       }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
       markEscapeHandled(event);
-      setSlicerMenuOpen(false);
+      closeSlicerMenu();
     };
-    const closeOnViewportChange = () => setSlicerMenuOpen(false);
+    const closeOnViewportChange = () => closeSlicerMenu();
     window.addEventListener("pointerdown", closeOnPointerDown);
     window.addEventListener("keydown", closeOnEscape, true);
     window.addEventListener("resize", closeOnViewportChange);
@@ -1247,12 +1255,14 @@ export function SecondaryToolbar({
       window.removeEventListener("scroll", closeOnViewportChange, true);
     };
   }, [slicerMenuOpen]);
-  const toggleSlicerMenu = (trigger?: HTMLButtonElement | null) => {
-    if (slicerMenuOpen) {
-      setSlicerMenuOpen(false);
+  const toggleSlicerMenu = (trigger?: HTMLButtonElement | null, triggerId?: string) => {
+    if (slicerMenuOpen && (!trigger || slicerActiveTriggerRef.current === trigger)) {
+      closeSlicerMenu();
       return;
     }
-    const triggerBounds = (trigger ?? slicerTriggerRef.current)?.getBoundingClientRect();
+    slicerActiveTriggerRef.current = trigger ?? null;
+    setSlicerMenuTriggerId(triggerId ?? trigger?.dataset.favoriteId ?? null);
+    const triggerBounds = trigger?.getBoundingClientRect();
     if (triggerBounds) {
       const viewportGutter = 12;
       const menuWidth = Math.min(260, Math.max(0, window.innerWidth - viewportGutter * 2));
@@ -1329,6 +1339,16 @@ export function SecondaryToolbar({
     { id: "clearance-check", label: t("editor.tool.clearance"), icon: ToolbarClearanceIcon, action: onClearanceCheck, enabled: canCheckClearance || clearanceActive, active: clearanceActive, needs: need("visibleBodies") },
     { id: "print-check", label: t("editor.tool.printCheck"), icon: ToolbarPrintCheckIcon, action: onPrintCheck, enabled: canCheckClearance || printCheckActive, active: printCheckActive, needs: need("visibleBodies") },
     { id: "layer-check", label: t("editor.tool.layerCheck"), icon: ToolbarLayerCheckIcon, action: onLayerCheck, enabled: canCheckClearance || layerCheckActive, active: layerCheckActive, needs: need("visibleBodies") },
+    ...(onSendToSlicer && enabledSlicers.length > 0
+      ? [{
+          id: "print-send-to-slicer",
+          label: t("slicers.menuLabel"),
+          icon: Send,
+          action: (event?: ReactMouseEvent<HTMLButtonElement>) => toggleSlicerMenu(event?.currentTarget ?? null, "print-send-to-slicer"),
+          enabled: !slicerSending,
+          active: slicerMenuOpen && slicerMenuTriggerId === "print-send-to-slicer",
+        }]
+      : []),
   ];
   const modifyTools = [
     { id: "mirror", section: "pattern", label: t("editor.tool.mirror"), icon: ToolbarMirrorIcon, action: onMirror, enabled: canMirror ?? (canModifySelection && !selectionFacts.bodyLocked), active: mirrorMode, needs: need("selection") },
@@ -1492,6 +1512,8 @@ export function SecondaryToolbar({
         data-favorite-id={id}
         aria-label={label}
         title={`${hint ? `${label}: ${hint}` : label}${COMMAND_SHORTCUTS[id] ? ` (${comboLabel(COMMAND_SHORTCUTS[id])})` : ""}`}
+        aria-haspopup={id === "print-send-to-slicer" ? "menu" : undefined}
+        aria-expanded={id === "print-send-to-slicer" ? active : undefined}
         onPointerEnter={onHover}
         onFocus={onHover}
         onClick={enabled ? action : missing && onNotice ? () => onNotice(missing) : undefined}
@@ -1673,7 +1695,7 @@ export function SecondaryToolbar({
       plain("carry", t("contextMenu.carry"), t("editor.group.arrange"), canModifySelection, onCarryOntoFace, { icon: ArrowDownToLine }),
       plain("scalePercent", t("scalePercent.title"), t("editor.group.modify"), canModifySelection && !selectionFacts.bodyLocked, onScalePercent, { icon: Percent, active: scalePercentActive }),
       ...arrangeTools.map((tool) => fromTool(tool, t("editor.group.arrange"))),
-      ...printTools.map((tool) => fromTool(tool, t("editor.group.print"))),
+      ...printTools.filter((tool) => tool.id !== "print-send-to-slicer").map((tool) => fromTool(tool, t("editor.group.print"))),
       ...(onAlignFrame ? [plain("alignFrame", t("inspector.alignFrame"), t("editor.group.arrange"), canAlignFrame, onAlignFrame, { icon: ToolbarLayFlatIcon, active: alignFrameActive })] : []),
       plain("note", t("editor.tool.note"), visibilityGroup, true, onNoteTool, { icon: ToolbarNoteIcon, active: noteMode }),
       plain("import", t("editor.import"), fileGroup, true, () => onTopPanel("import"), { icon: ToolbarImportIcon }),
@@ -1796,19 +1818,19 @@ export function SecondaryToolbar({
       );
     }
     if (tool.id === "send-to-slicer") {
+      const fileSlicerOpen = slicerMenuOpen && slicerMenuTriggerId === "send-to-slicer";
       return (
         <button
           key="send-to-slicer"
-          ref={slicerTriggerRef}
           type="button"
-          className={`action-icon-button${slicerMenuOpen ? " active" : ""}`}
+          className={`action-icon-button${fileSlicerOpen ? " active" : ""}`}
           data-favorite-id="send-to-slicer"
           aria-label={t("slicers.menuLabel")}
           title={t("slicers.menuLabel")}
           aria-haspopup="menu"
-          aria-expanded={slicerMenuOpen}
+          aria-expanded={fileSlicerOpen}
           disabled={slicerSending}
-          onClick={(event) => toggleSlicerMenu(event.currentTarget)}
+          onClick={(event) => toggleSlicerMenu(event.currentTarget, "send-to-slicer")}
         >
           <Send size={22} aria-hidden="true" />
         </button>
@@ -2323,49 +2345,49 @@ export function SecondaryToolbar({
         <div className="action-buttons">
           {fileShown.map(renderFileButton)}
         </div>
-        {slicerMenuOpen && enabledSlicers.length > 0 && typeof document !== "undefined"
-          ? createPortal(
-              <div
-                ref={slicerDropdownRef}
-                className="visibility-dropdown"
-                role="menu"
-                aria-label={t("slicers.menuLabel")}
-                style={slicerMenuPosition}
-              >
-                {enabledSlicers.map((slicer) => (
-                  <button
-                    key={slicer.id}
-                    className="visibility-dropdown-action"
-                    type="button"
-                    role="menuitem"
-                    disabled={slicerSending}
-                    onClick={() => {
-                      setSlicerMenuOpen(false);
-                      onSendToSlicer?.(slicer.id);
-                    }}
-                  >
-                    <Send size={18} aria-hidden="true" />
-                    <strong>{slicer.name}</strong>
-                  </button>
-                ))}
+      </div>
+      ) : null}
+      {slicerMenuOpen && enabledSlicers.length > 0 && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              ref={slicerDropdownRef}
+              className="visibility-dropdown"
+              role="menu"
+              aria-label={t("slicers.menuLabel")}
+              style={slicerMenuPosition}
+            >
+              {enabledSlicers.map((slicer) => (
                 <button
+                  key={slicer.id}
                   className="visibility-dropdown-action"
                   type="button"
                   role="menuitem"
+                  disabled={slicerSending}
                   onClick={() => {
-                    setSlicerMenuOpen(false);
-                    window.dispatchEvent(new Event("layerling:open-workspace-settings"));
+                    closeSlicerMenu();
+                    onSendToSlicer?.(slicer.id);
                   }}
                 >
-                  <Settings size={18} aria-hidden="true" />
-                  <strong>{t("slicers.configure")}</strong>
+                  <Send size={18} aria-hidden="true" />
+                  <strong>{slicer.name}</strong>
                 </button>
-              </div>,
-              document.body,
-            )
-          : null}
-      </div>
-      ) : null}
+              ))}
+              <button
+                className="visibility-dropdown-action"
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  closeSlicerMenu();
+                  window.dispatchEvent(new Event("layerling:open-workspace-settings"));
+                }}
+              >
+                <Settings size={18} aria-hidden="true" />
+                <strong>{t("slicers.configure")}</strong>
+              </button>
+            </div>,
+            document.body,
+          )
+        : null}
       {favoritesGroupShown && !favorites.floating && favoriteItems.length > 0 ? (
         <FavoritesRibbonGroup
           items={favoriteItems}

@@ -216,4 +216,28 @@ describe("slicer integration (Anycubic Slicer Next, Snapmaker Orca, OrcaSlicer)"
       "orcaslicer",
     ]);
   });
+
+  it("wires Send to slicer into both Print and File ribbon menus with an independent dropdown portal", () => {
+    const src = readFileSync("apps/web/src/components/workplane/SecondaryToolbar.tsx", "utf8");
+
+    const printToolsStart = src.indexOf("const printTools = [");
+    const printToolsEnd = src.indexOf("const modifyTools = [", printToolsStart);
+    const printToolsBlock = src.slice(printToolsStart, printToolsEnd);
+    expect(printToolsBlock).toContain('id: "print-send-to-slicer"');
+    expect(printToolsBlock).toContain('toggleSlicerMenu(event?.currentTarget ?? null, "print-send-to-slicer")');
+
+    const fileToolsStart = src.indexOf("const fileToolsShipped = [");
+    const fileToolsEnd = src.indexOf("const fileTools = ordered(", fileToolsStart);
+    const fileToolsBlock = src.slice(fileToolsStart, fileToolsEnd);
+    expect(fileToolsBlock).toContain('id: "send-to-slicer"');
+
+    // Command palette keeps per-slicer direct commands rather than duplicating the dropdown trigger.
+    expect(src).toContain('printTools.filter((tool) => tool.id !== "print-send-to-slicer")');
+
+    // Dropdown portal lives outside the File ("manage") group conditional so Print -> Send to slicer works even if File is hidden.
+    const manageStart = src.indexOf('ribbonGroupShown("manage", ribbonHidden, fileShown)');
+    const portalStart = src.indexOf("slicerMenuOpen && enabledSlicers.length > 0 && typeof document !== \"undefined\"", manageStart);
+    const manageBlockBeforePortal = src.slice(manageStart, portalStart);
+    expect(manageBlockBeforePortal).toContain(") : null}");
+  });
 });
