@@ -707,6 +707,18 @@ export function ToolbarCenterOnWorkplaneIcon(props: IconProps) {
   );
 }
 
+/** A straight bar curved into an arch with a bend arrow above it. */
+export function ToolbarBendIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M8 34c4-11 10-16 16-16s12 5 16 16l-6 4c-3-8-6-11-10-11s-7 3-10 11Z" {...SOLID} />
+      <path d="M8 34c4-11 10-16 16-16s12 5 16 16l-6 4c-3-8-6-11-10-11s-7 3-10 11Z" />
+      <path d="M16 11a14 14 0 0 1 16 0" />
+      <path d="M29 7l4 4-5 1" />
+    </ToolbarVectorIcon>
+  );
+}
+
 /*
  * Zwei Formen fuer das Skizzenmenue, die es bei lucide nicht gibt. Sie sind
  * bewusst in dessen Masszahlen gezeichnet - 24er Feld, Strichstaerke 2, runde

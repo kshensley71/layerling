@@ -141,6 +141,7 @@ import { MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, punchAxisBetween, punchHoleSha
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS, normalizeCookieCutterSettings } from "./workplane/panelDefaults";
 import type { FlexiToolSettings } from "./workplane/FlexiPanel";
+import type { BendToolSettings } from "./workplane/BendPanel";
 import { ALL_MATE_AXES, concentricMotion, faceCentre, mateMotion, mateTurnsOver, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, turnedAbout, type FacePick, type MateAxes, type MateMode, type PointPick } from "@/lib/mateFaces";
 import { roundFaceNear } from "@/lib/roundFaceAxis";
 import { carriedOntoFace } from "@/lib/carryOntoFace";
@@ -369,6 +370,8 @@ import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
+import { BEND_PREVIEW_COARSE_STEP_DEGREES, BEND_STEP_DEGREES, bendMesh, defaultBendAxis, defaultBendDirection, type BendAnchor, type BendAxis, type BendMeshInput, type BendObjectError, type BendObjectOptions, type BendObjectResult } from "@/lib/bendObject";
+import { solidBendBender } from "@/lib/bendObjectSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
@@ -471,6 +474,7 @@ const CutOutPanel = lazyPanel(() => import("./workplane/CutOutPanel").then((modu
 const PunchPanel = lazyPanel(() => import("./workplane/PunchPanel").then((module) => module.PunchPanel));
 const CookieCutterPanel = lazyPanel(() => import("./workplane/CookieCutterPanel").then((module) => module.CookieCutterPanel));
 const FlexiPanel = lazyPanel(() => import("./workplane/FlexiPanel").then((module) => module.FlexiPanel));
+const BendPanel = lazyPanel(() => import("./workplane/BendPanel").then((module) => module.BendPanel));
 const LidPanel = lazyPanel(() => import("./workplane/LidPanel").then((module) => module.LidPanel));
 const MoldPanel = lazyPanel(() => import("./workplane/MoldPanel").then((module) => module.MoldPanel));
 const DeleteFacePanel = lazyPanel(() => import("./workplane/DeleteFacePanel").then((module) => module.DeleteFacePanel));
@@ -2882,6 +2886,62 @@ function canWrapAroundCylinder(shape: WorkplaneShape | null | undefined) {
   return Boolean(shape && !bodyLocked(shape) && !shape.cylinderWrap && shape.groupOperation !== "bundle" && !isNonSolidShape(shape));
 }
 
+/** Bends a body along an axis into a smooth circular arc, keeping its placement anchored where requested. */
+function bendBodyShape(
+  shape: WorkplaneShape,
+  options: BendObjectOptions,
+  cachedMesh?: BendMeshInput,
+  useSolidKernel = true,
+): { shape: WorkplaneShape; result: BendObjectResult } | BendObjectError {
+  const source = cachedMesh ?? (() => {
+    const mesh = meshForShape(shape);
+    return { vertices: mesh.vertices, faces: mesh.faces };
+  })();
+  const runtime = useSolidKernel ? loadedManifoldRuntime() : null;
+  const result = bendMesh(source, options, runtime ? solidBendBender(runtime) : undefined);
+  if ("error" in result) return result.error;
+  const rawWidth = Math.max(MIN_SHAPE_DIMENSION, result.width);
+  const rawDepth = Math.max(MIN_SHAPE_DIMENSION, result.depth);
+  const rawHeight = Math.max(MIN_SHAPE_DIMENSION, result.height);
+  const width = cleanModelDimension(rawWidth);
+  const depth = cleanModelDimension(rawDepth);
+  const height = cleanModelDimension(rawHeight);
+  const bent = carryPreservedShapeMetadata(shape, canonicalizeShape({
+    id: shape.id,
+    name: shape.name,
+    kind: "mesh",
+    color: shape.color,
+    hole: shape.hole || undefined,
+    x: cleanNearZero(result.worldCenter.x, 0.0005),
+    z: cleanNearZero(result.worldCenter.z, 0.0005),
+    elevation: cleanNearZero(result.worldBottom, 0.0005),
+    size: Math.max(width, depth),
+    width,
+    depth,
+    height,
+    rotation: 0,
+    rotationX: 0,
+    rotationZ: 0,
+    importedMesh: {
+      positions: result.positions,
+      baseWidth: rawWidth,
+      baseDepth: rawDepth,
+      baseHeight: rawHeight,
+      triangleCount: Math.floor(result.positions.length / 9),
+      sourceFormat: "json",
+    },
+    locked: false,
+    hidden: shape.hidden,
+    pinnedSizes: shape.pinnedSizes,
+    pinnedSelections: shape.pinnedSelections,
+  }));
+  return { shape: bent, result };
+}
+
+function canBendShape(shape: WorkplaneShape | null | undefined) {
+  return Boolean(shape && !bodyLocked(shape) && shape.groupOperation !== "bundle" && !isNonSolidShape(shape) && !shape.hidden);
+}
+
 
 /** A shape fresh from the library as it is placed: the name tag (#215) comes as a text "Name" in the default layers. */
 function prepareNewShape(asset: ShapeAsset, shape: WorkplaneShape): WorkplaneShape {
@@ -2902,7 +2962,7 @@ function offersCylinderWrap(shape: WorkplaneShape | null | undefined) {
 
 /** Rows of the menu at the pointer that are ribbon tools of the same id: they follow the ribbon in the simple mode and the profile. */
 const CONTEXT_MENU_RIBBON_TOOLS: ReadonlySet<string> = new Set([
-  "duplicate", "copy", "paste", "delete", "group", "ungroup", "cutOut", "punch", "offset", "chamfer", "fillet", "hollow", "deleteFace",
+  "duplicate", "copy", "paste", "delete", "group", "ungroup", "cutOut", "punch", "offset", "bend", "chamfer", "fillet", "hollow", "deleteFace",
   "holePattern", "faceTool", "supportRib", "stencilBridges", "align", "mirror", "simplify", "makeExact", "drop",
 ]);
 
@@ -4658,6 +4718,14 @@ export function LayerlingEditor({
   const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; busy: boolean; error: string | null } | null>(null);
   /** Flexi joints (Liane's mail, 29.10.2026): the bodies `targetIds` are cut into links with a joint at every cut. */
   const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
+  /** Bend tool: curves a single body along an axis with a live preview before applying. */
+  const [bendTool, setBendTool] = useState<(BendToolSettings & {
+    targetId: string;
+    bounds: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
+    mesh: BendMeshInput;
+    busy: boolean;
+    error: string | null;
+  }) | null>(null);
   /** A lid (#1009) for the bodies `targetIds`, open at the top; it comes out beside them. */
   const [lidTool, setLidTool] = useState<(LidOptions & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
   const [moldTool, setMoldTool] = useState<(MoldOptions & {
@@ -5442,7 +5510,7 @@ export function LayerlingEditor({
   // Any body or delete-face panel currently running an off-thread build: starters whose own close guard or
   // panel would collide with it refuse instead of flashing shut or killing in-flight work (GP23-04 / Audit gp24-07).
   const busyBodyPanel = Boolean(
-    shellTool?.busy || lidTool?.busy || moldTool?.busy || flexiTool?.busy || cableTool?.busy
+    shellTool?.busy || lidTool?.busy || moldTool?.busy || flexiTool?.busy || bendTool?.busy || cableTool?.busy
     || cookieCutterTool?.busy || cutOutTool?.busy || punchTool?.busy || deleteFaceTool?.busy,
   );
   const busyBodyPanelRef = useRef(busyBodyPanel);
@@ -5450,7 +5518,7 @@ export function LayerlingEditor({
   // Closes every conflicting idle tool before starting `except`, so two floating panels cannot stay open at once
   // and no panel's mutual-exclusion guard closes a tool right after it opens (Audit gp24-07).
   const closeConflictingTools = useCallback((
-    except: "shell" | "lid" | "mold" | "flexi" | "cookie" | "cable" | "edgeModifier" | "split" | "align" | "mirror" | "pivot" | "alignFrame" | "array" | "scalePercent" | "simplify",
+    except: "shell" | "lid" | "mold" | "flexi" | "bend" | "cookie" | "cable" | "edgeModifier" | "split" | "align" | "mirror" | "pivot" | "alignFrame" | "array" | "scalePercent" | "simplify",
   ) => {
     if (except !== "edgeModifier" && edgeModifierRef.current) invalidateCadModifierSession();
     if (except !== "split") closeSplit();
@@ -5459,6 +5527,7 @@ export function LayerlingEditor({
     if (except !== "lid") setLidTool((current) => (current && !current.busy ? null : current));
     if (except !== "mold") setMoldTool((current) => (current && !current.busy ? null : current));
     if (except !== "flexi") setFlexiTool((current) => (current && !current.busy ? null : current));
+    if (except !== "bend") setBendTool((current) => (current && !current.busy ? null : current));
     if (except !== "cookie") setCookieCutterTool((current) => (current && !current.busy ? null : current));
     if (except !== "cable") setCableTool((current) => (current && !current.busy ? null : current));
     setCutOutTool((current) => (current && !current.busy ? null : current));
@@ -7405,6 +7474,7 @@ export function LayerlingEditor({
     moldApplyAbortRef.current?.abort();
     setMoldTool(null);
     setFlexiTool(null);
+    setBendTool(null);
     setShellTool(null);
     cutOutRunRef.current += 1;
     punchRunRef.current += 1;
@@ -10091,6 +10161,7 @@ export function LayerlingEditor({
     moldApplyAbortRef.current?.abort();
     setMoldTool(null);
     setFlexiTool(null);
+    setBendTool(null);
     setToolInsertPanelOpen(false);
     // The other body tools, their previews and the windows that change the design went on standing over the state
     // shown too (Antigravity round 35).
@@ -12026,11 +12097,12 @@ export function LayerlingEditor({
    * The body tools whose panels and previews stood over one body at once (Hollow, Lid, Mold, Flexi, Cookie cutter, Cable
    * channel): starting one closes the others, each unless it is at work (Antigravity round 35).
    */
-  const closeOtherBodyTools = useCallback((except: "shell" | "lid" | "mold" | "flexi" | "cookie" | "cable" | "cutOut" | "punch") => {
+  const closeOtherBodyTools = useCallback((except: "shell" | "lid" | "mold" | "flexi" | "bend" | "cookie" | "cable" | "cutOut" | "punch") => {
     if (except !== "shell") setShellTool((current) => (current && !current.busy ? null : current));
     if (except !== "lid") setLidTool((current) => (current && !current.busy ? null : current));
     if (except !== "mold") setMoldTool((current) => (current && !current.busy ? null : current));
     if (except !== "flexi") setFlexiTool((current) => (current && !current.busy ? null : current));
+    if (except !== "bend") setBendTool((current) => (current && !current.busy ? null : current));
     if (except !== "cookie") setCookieCutterTool((current) => (current && !current.busy ? null : current));
     if (except !== "cable") setCableTool((current) => (current && !current.busy ? null : current));
     if (except !== "cutOut") setCutOutTool((current) => (current && !current.busy ? null : current));
@@ -12502,11 +12574,120 @@ export function LayerlingEditor({
     const otherToolOpen = Boolean(
       layFlatPickMode || alignMode || mirrorMode || pivotPickMode || alignFramePickMode || arrayTool || scalePercentTool
       || splitSession || edgeModifier || simplifyToolId || shellTool || lidTool || moldTool || cableTool || cookieCutterTool
-      || cutOutTool || punchTool || deleteFaceTool || holePatternTool || faceTool || supportRibTool || stencilBridgeTool || paintTool || threadInsertTool || mateTool,
+      || cutOutTool || punchTool || deleteFaceTool || holePatternTool || faceTool || supportRibTool || stencilBridgeTool || paintTool || threadInsertTool || mateTool || bendTool,
     );
     const eligible = selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
     setFlexiTool((current) => current && !current.busy && (otherToolOpen || !(eligible.length === current.targetIds.length && current.targetIds.every((id) => eligible.some((shape) => shape.id === id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
-  }, [alignFramePickMode, alignMode, arrayTool, cableTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, faceTool, flexiTool?.busy, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedShapes, shapes, shellTool, simplifyToolId, splitSession, stencilBridgeTool, supportRibTool, threadInsertTool]);
+  }, [alignFramePickMode, alignMode, arrayTool, bendTool, cableTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, faceTool, flexiTool?.busy, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedShapes, shapes, shellTool, simplifyToolId, splitSession, stencilBridgeTool, supportRibTool, threadInsertTool]);
+
+  const bendErrorText = useCallback((error: BendObjectError) => {
+    if (error === "tooTight") return t("bend.error.tooTight");
+    if (error === "zeroAngle") return t("bend.error.zeroAngle");
+    if (error === "invalidAngle") return t("bend.error.invalidAngle");
+    if (error === "invalidRegion") return t("bend.error.invalidRegion");
+    if (error === "invalidAxis") return t("bend.error.invalidAxis");
+    return t("bend.error.empty");
+  }, []);
+
+  const startBendTool = useCallback(() => {
+    if (bendTool) {
+      setBendTool(null);
+      return;
+    }
+    if (refuseBodyLockedSelection()) return;
+    if (selectedShapes.length !== 1 || !selectedShape || !canBendShape(selectedShape)) {
+      setNotice(selectedShape && bodyLocked(selectedShape) ? bodyLockRefusalMessage([selectedShape]) : t("bend.error.needsBody"));
+      return;
+    }
+    if (busyBodyPanel) {
+      setNotice(t("status.faceToolOtherTool"));
+      return;
+    }
+    closeConflictingTools("bend");
+    closeOtherBodyTools("bend");
+    const mesh = meshForShape(selectedShape);
+    const bounds = boundsForShapes([selectedShape]) ?? {
+      minX: selectedShape.x - shapeWidth(selectedShape) / 2,
+      maxX: selectedShape.x + shapeWidth(selectedShape) / 2,
+      minY: selectedShape.elevation ?? 0,
+      maxY: (selectedShape.elevation ?? 0) + selectedShape.height,
+      minZ: selectedShape.z - shapeDepth(selectedShape) / 2,
+      maxZ: selectedShape.z + shapeDepth(selectedShape) / 2,
+    };
+    const axis = defaultBendAxis({
+      width: bounds.maxX - bounds.minX,
+      depth: bounds.maxZ - bounds.minZ,
+      height: bounds.maxY - bounds.minY,
+    });
+    setBendTool({
+      targetId: selectedShape.id,
+      bounds,
+      mesh: { vertices: mesh.vertices, faces: mesh.faces },
+      axis,
+      direction: defaultBendDirection(axis),
+      angle: 90,
+      anchor: "center",
+      wholeBody: true,
+      regionStart: 25,
+      regionEnd: 75,
+      busy: false,
+      error: null,
+    });
+  }, [bendTool, busyBodyPanel, closeConflictingTools, closeOtherBodyTools, refuseBodyLockedSelection, selectedShape, selectedShapes.length]);
+
+  const bendPreview = useMemo<WorkplaneShape | null>(() => {
+    if (!bendTool) return null;
+    const target = shapes.find((shape) => shape.id === bendTool.targetId);
+    if (!target || target.hidden) return null;
+    if (Math.abs(bendTool.angle) < 1e-4) return null;
+    const regionStart = bendTool.wholeBody ? 0 : Math.max(0, Math.min(99, bendTool.regionStart)) / 100;
+    const regionEnd = bendTool.wholeBody ? 1 : Math.max(regionStart * 100 + 1, Math.min(100, bendTool.regionEnd)) / 100;
+    const stepDegrees = bendTool.mesh.faces.length > 15_000 ? BEND_PREVIEW_COARSE_STEP_DEGREES : BEND_STEP_DEGREES;
+    const bent = bendBodyShape(
+      target,
+      { axis: bendTool.axis, direction: bendTool.direction, angle: bendTool.angle, anchor: bendTool.anchor, regionStart, regionEnd, stepDegrees },
+      bendTool.mesh,
+      false,
+    );
+    return typeof bent === "string" ? null : bent.shape;
+  }, [bendTool, shapes]);
+
+  const applyBendTool = useCallback(() => {
+    if (!bendTool || bendTool.busy) return;
+    const target = shapesRef.current.find((shape) => shape.id === bendTool.targetId);
+    if (!target || !canBendShape(target)) {
+      setBendTool(null);
+      return;
+    }
+    const regionStart = bendTool.wholeBody ? 0 : Math.max(0, Math.min(99, bendTool.regionStart)) / 100;
+    const regionEnd = bendTool.wholeBody ? 1 : Math.max(regionStart * 100 + 1, Math.min(100, bendTool.regionEnd)) / 100;
+    const bent = bendBodyShape(
+      target,
+      { axis: bendTool.axis, direction: bendTool.direction, angle: bendTool.angle, anchor: bendTool.anchor, regionStart, regionEnd },
+      bendTool.mesh,
+      true,
+    );
+    if (typeof bent === "string") {
+      setBendTool((current) => current ? { ...current, error: bendErrorText(bent) } : current);
+      return;
+    }
+    setBendTool(null);
+    commitShapes(
+      shapesRef.current.map((shape) => (shape.id === target.id ? bent.shape : shape)),
+      [bent.shape.id],
+      t("status.bent", { angle: String(Math.round(bent.result.angle * 10) / 10) }),
+    );
+  }, [bendErrorText, bendTool, commitShapes]);
+
+  // The Bend panel belongs to the single body it was opened for; another selection or conflicting tool closes it.
+  useEffect(() => {
+    const otherToolOpen = Boolean(
+      layFlatPickMode || alignMode || mirrorMode || pivotPickMode || alignFramePickMode || arrayTool || scalePercentTool
+      || splitSession || edgeModifier || simplifyToolId || shellTool || lidTool || moldTool || flexiTool || cableTool || cookieCutterTool
+      || cutOutTool || punchTool || deleteFaceTool || holePatternTool || faceTool || supportRibTool || stencilBridgeTool || paintTool || threadInsertTool || mateTool,
+    );
+    setBendTool((current) => current && !current.busy && (otherToolOpen || selectedShapes.length !== 1 || selectedShape?.id !== current.targetId || toolTargetsGone([current.targetId], shapes, true)) ? null : current);
+  }, [alignFramePickMode, alignMode, arrayTool, bendTool?.busy, cableTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, faceTool, flexiTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedShape?.id, selectedShapes.length, shapes, shellTool, simplifyToolId, splitSession, stencilBridgeTool, supportRibTool, threadInsertTool]);
 
   /**
    * The mesh lid built again as an exact body (#1154), so its edges round like any other: for one body the CAD kernel
@@ -24875,6 +25056,61 @@ export function LayerlingEditor({
         return { object: committedSummary(wrapped), diameter: wrapped.cylinderWrap?.diameter ?? diameter };
       }
 
+      if (command.action === "bend_object") {
+        const target = mcpTargetShape(params.id);
+        if (!target) throw new Error("Select one object to bend");
+        if (bodyLocked(target)) throw new Error("Unlock the object before bending it");
+        if (!canBendShape(target)) throw new Error("This object cannot be bent; a bundle or a measuring tool has no body of its own");
+        const angle = mcpNumber(params.angle, Number.NaN);
+        if (!Number.isFinite(angle) || Math.abs(angle) > 360 || Math.abs(angle) < 1e-4) {
+          throw new Error("angle must be a non-zero number of degrees between -360 and 360");
+        }
+        const parseUserAxis = (value: unknown, field: string): BendAxis | undefined => {
+          if (value === undefined) return undefined;
+          if (value === "x" || value === "X") return "x";
+          if (value === "y" || value === "Y") return "z";
+          if (value === "z" || value === "Z") return "y";
+          throw new Error(`${field} must be "x", "y" or "z"`);
+        };
+        const targetBounds = boundsForShapes([target]);
+        const axis = parseUserAxis(params.axis, "axis")
+          ?? defaultBendAxis(targetBounds
+            ? { width: targetBounds.maxX - targetBounds.minX, depth: targetBounds.maxZ - targetBounds.minZ, height: targetBounds.maxY - targetBounds.minY }
+            : { width: shapeWidth(target), depth: shapeDepth(target), height: target.height });
+        const direction = parseUserAxis(params.direction, "direction") ?? defaultBendDirection(axis);
+        if (axis === direction) throw new Error("direction must be perpendicular to axis");
+        let anchor: BendAnchor = "center";
+        if (params.anchor !== undefined) {
+          if (params.anchor !== "center" && params.anchor !== "start" && params.anchor !== "end") {
+            throw new Error('anchor must be "center", "start" or "end"');
+          }
+          anchor = params.anchor;
+        }
+        const parseRegion = (value: unknown, fallback: number, field: string) => {
+          if (value === undefined) return fallback;
+          const n = mcpNumber(value, Number.NaN);
+          if (!Number.isFinite(n) || n < 0 || n > 100) throw new Error(`${field} must be between 0 and 1 (or 0 and 100 percent)`);
+          return n > 1 ? n / 100 : n;
+        };
+        const regionStart = parseRegion(params.regionStart, 0, "regionStart");
+        const regionEnd = parseRegion(params.regionEnd, 1, "regionEnd");
+        if (regionEnd - regionStart < 1e-4) throw new Error("regionEnd must be greater than regionStart");
+        const bent = bendBodyShape(target, { axis, direction, angle, anchor, regionStart, regionEnd });
+        if (typeof bent === "string") throw new Error(bendErrorText(bent));
+        commitShapes(
+          currentShapes().map((shape) => (shape.id === target.id ? bent.shape : shape)),
+          [bent.shape.id],
+          t("status.mcpBent"),
+        );
+        return {
+          object: committedSummary(bent.shape),
+          angle: bent.result.angle,
+          innerRadius: cleanModelDimension(bent.result.innerRadius),
+          neutralRadius: cleanModelDimension(bent.result.neutralRadius),
+          outerRadius: cleanModelDimension(bent.result.outerRadius),
+        };
+      }
+
       if (command.action === "take_rotation_as_zero") {
         const target = mcpTargetShape(params.id);
         if (!target) throw new Error("Select one object, or pass its id");
@@ -29545,6 +29781,7 @@ export function LayerlingEditor({
           : cutOutTool ? (cutOutTool.busy ? atWork : () => setCutOutTool(null))
           : punchTool ? (punchTool.busy ? atWork : () => setPunchTool(null))
           : flexiTool ? (flexiTool.busy ? atWork : () => setFlexiTool(null))
+          : bendTool ? (bendTool.busy ? atWork : () => setBendTool(null))
           : cookieCutterTool ? (cookieCutterTool.busy ? atWork : () => setCookieCutterTool(null))
           // The icon tag, QR code and tool insert windows close too, as their x does (Antigravity round 32).
           : iconTagPanelOpen ? () => setIconTagPanelOpen(false)
@@ -30126,6 +30363,7 @@ export function LayerlingEditor({
         ...(single.groupOperation !== "bundle" ? [
           { key: "hollow", label: t("editor.tool.hollow"), onSelect: startShellTool },
           { key: "offset", label: t("editor.tool.offset"), onSelect: startOffsetTool },
+          { key: "bend", label: t("editor.tool.bend"), onSelect: startBendTool },
         ] : []),
         { key: "deleteFace", label: t("editor.tool.deleteFace"), onSelect: startDeleteFaceTool },
       );
@@ -30248,6 +30486,7 @@ export function LayerlingEditor({
             setCableTool(null);
             setLidTool(null);
             setFlexiTool(null);
+            setBendTool(null);
             setShellTool(null);
             cookieCutterRunRef.current += 1;
             setCookieCutterTool(null);
@@ -30303,6 +30542,8 @@ export function LayerlingEditor({
         canCookieCutter={!selectionLocked && !selectionBodyLocked && selectedShapes.some((shape) => !isNonSolidShape(shape) && !shape.hidden)}
         canFlexi={!selectionLocked && !selectionBodyLocked && selectedShapes.some((shape) => !shape.hole && !isNonSolidShape(shape) && !shape.hidden)}
         flexiActive={Boolean(flexiTool)}
+        canBend={selectedShapes.length === 1 && canBendShape(selectedShape)}
+        bendActive={Boolean(bendTool)}
         canLid={!selectionLocked && selectedShapes.some((shape) => !shape.hole && !isNonSolidShape(shape) && !shape.hidden)}
         lidActive={Boolean(lidTool)}
         moldActive={Boolean(moldTool)}
@@ -30424,6 +30665,7 @@ export function LayerlingEditor({
         onHull={hullSelected}
         onCookieCutter={startCookieCutterTool}
         onFlexi={startFlexiTool}
+        onBend={startBendTool}
         onLid={startLidTool}
         onMold={startMoldTool}
         onLoftSketches={() => void loftSketches()}
@@ -30768,6 +31010,7 @@ export function LayerlingEditor({
           splitStretchLength={splitSession && splitSession.mode === "stretch" ? splitSession.stretch : null}
           splitStretchFlipped={Boolean(splitSession && splitSession.mode === "stretch" && splitSession.stretchFlipped)}
           splitStretchPreview={splitSession && splitSession.mode === "stretch" ? splitStretchPreview : null}
+          bendPreview={bendPreview}
           onSplitPositionChange={changeSplitPosition}
           splitSurfacePick={Boolean(splitSession?.picking)}
           onSplitSurfacePick={pickSplitSurface}
@@ -31475,6 +31718,22 @@ export function LayerlingEditor({
             })}
             onApply={applyFlexiTool}
             onCancel={() => setFlexiTool(null)}
+          />
+        );
+      })() : null}
+      {bendTool ? (() => {
+        const target = shapesRef.current.find((shape) => shape.id === bendTool.targetId);
+        return (
+          <BendPanel
+            targetName={target ? displayShapeName(target) : ""}
+            bounds={bendTool.bounds}
+            settings={bendTool}
+            workspace={workspaceSettings}
+            busy={bendTool.busy}
+            error={bendTool.error}
+            onChange={(patch) => setBendTool((current) => current ? { ...current, ...patch, error: null } : current)}
+            onApply={applyBendTool}
+            onCancel={() => setBendTool(null)}
           />
         );
       })() : null}

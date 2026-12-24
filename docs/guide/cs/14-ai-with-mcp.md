@@ -175,6 +175,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_remove_notes` | smaže poznámky podle id |
 | `layerling_inspect_errors` | přečte poslední hlášení a chybu i zprávy z celé relace |
 | `layerling_wrap_around_cylinder` | obtočí rovinné těleso, SVG nebo text kolem válce jako reliéf či rytinu |
+| `layerling_bend_object` | plynule ohne těleso podél osy o zadaný úhel (-360° až 360°), po celé délce nebo ve zvolené oblasti s rovnými konci |
 | `layerling_take_rotation_as_zero` | vezme současné natočení sítě jako 0: těleso zůstane stát, jeho úhly jsou 0; obyčejná skupina se seskupí znovu tam, kde stojí, její díly si ponechají rozměry; s `point` a `normal` rovné plochy místo toho zarovná rám podle této plochy bez pohybu tělesa (i při 0°) |
 | `layerling_texture_surface` | nanese na těleso povrchovou texturu: drážky, vroubkování, plástev nebo výstupky; později ji také změní nebo odebere |
 | `layerling_simplify_mesh` | sníží počet trojúhelníků sítě na zadané procento nebo počet |

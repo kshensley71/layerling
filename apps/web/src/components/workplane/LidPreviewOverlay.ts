@@ -152,6 +152,36 @@ export function syncStretchPreviewOverlay(state: ThreeState, parts: readonly Wor
   state.needsRender = true;
 }
 
+/*
+ * Bend's live preview: the bent body shown translucent with crisp edge lines over the original while the Bend panel
+ * is open, so the user sees the exact curve and placement before clicking Bend.
+ */
+const bendGroups = new WeakMap<ThreeState, THREE.Group>();
+const BEND_FILL = 0.48;
+
+/** Draws Bend's preview, replacing what was drawn before; null takes it away. */
+export function syncBendPreviewOverlay(state: ThreeState, shape: WorkplaneShape | null, dark = false) {
+  const previous = bendGroups.get(state);
+  if (previous) {
+    state.scene.remove(previous);
+    disposeObject(previous);
+    bendGroups.delete(state);
+  }
+  if (shape && !shape.hidden) {
+    const group = new THREE.Group();
+    group.name = "BendPreview";
+    const object = createShapeObject({ ...shape, hidden: false, hole: false }, false, () => {
+      state.needsRender = true;
+    }, false);
+    flatten(object, BEND_FILL, dark, Boolean(shape.hole));
+    group.add(object);
+    group.traverse((child) => setObjectRenderLayer(child, RENDER_LAYER_HELPERS));
+    state.scene.add(group);
+    bendGroups.set(state, group);
+  }
+  state.needsRender = true;
+}
+
 /** The box round what the preview shows, or null when it shows nothing. */
 export function lidPreviewBounds(state: ThreeState): THREE.Box3 | null {
   const group = groups.get(state);

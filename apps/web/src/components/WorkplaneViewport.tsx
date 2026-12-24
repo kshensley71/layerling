@@ -174,7 +174,7 @@ import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, type
 import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurvedTextCircle, syncCurvedTextCircleOverlay } from "./workplane/CurvedTextCircleOverlay";
 import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
-import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
+import { lidPreviewBounds, syncBendPreviewOverlay, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
@@ -237,6 +237,8 @@ type WorkplaneViewportProps = {
   splitStretchFlipped?: boolean;
   /** The stretched parts, see-through, once the worker has them (Discussion #2235). */
   splitStretchPreview?: readonly WorkplaneShape[] | null;
+  /** Live see-through preview while the Bend panel is open. */
+  bendPreview?: WorkplaneShape | null;
   /** Dragging the plane's arrow head moves the plane along its normal. */
   onSplitPositionChange?: (position: number) => void;
   /** The next click on a face sets the split plane there; a blue plane follows the faces under the pointer. */
@@ -2515,6 +2517,7 @@ export function WorkplaneViewport({
   splitStretchLength = null,
   splitStretchFlipped = false,
   splitStretchPreview = null,
+  bendPreview = null,
   onSplitPositionChange,
   splitSurfacePick = false,
   onSplitSurfacePick,
@@ -5606,6 +5609,7 @@ export function WorkplaneViewport({
       syncCurvedTextCircleOverlay(state, null);
       syncLidPreviewOverlay(state, null);
       syncStretchPreviewOverlay(state, null);
+      syncBendPreviewOverlay(state, null);
       syncLayerViewOverlay(state, null);
       disposeGuideLinesOverlay(state);
       disposeCutPreviewResources(state.renderer);
@@ -8633,6 +8637,11 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state) syncStretchPreviewOverlay(state, splitStretchPreview, resolvedTheme === "dark");
   }, [splitStretchPreview, resolvedTheme]);
+  // Bend's live see-through preview while the Bend panel is open.
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncBendPreviewOverlay(state, bendPreview, resolvedTheme === "dark");
+  }, [bendPreview, resolvedTheme]);
   useEffect(() => {
     const state = threeRef.current;
     if (!state || !lidPreviewFocus) return;

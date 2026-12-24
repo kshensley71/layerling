@@ -1837,6 +1837,24 @@ export const tools = [
     },
   },
   {
+    name: "layerling_bend_object",
+    description: "Bend one body along an axis into a smooth circular arc, over the whole object or a chosen bend region with straight ends. Axes use the editor convention: x (left-right), y (front-back) and z (up-down). Positive angles curve toward the positive direction axis, negative angles curve the opposite way. The anchor keeps the center, start, or end of the bend region fixed in place and tangent. One undo step brings the unbent body back; a bent object can be bent again along another axis or region. Returns the new object and bend radii.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        id: { type: "string", description: "The body to bend; defaults to the one selected body." },
+        axis: { type: "string", enum: ["x", "y", "z"], description: "Axis along the body that bends (x left-right, y front-back, z up-down). Defaults to the longest axis." },
+        direction: { type: "string", enum: ["x", "y", "z"], description: "Perpendicular axis the bend curves toward (must differ from axis). Defaults to z (up/down) for horizontal bends, or x for vertical bends." },
+        angle: { type: "number", description: "Bend angle in degrees, from -360 to 360 (non-zero)." },
+        anchor: { type: "string", enum: ["center", "start", "end"], description: "Which point of the bend region stays fixed in place and tangent. Default center." },
+        regionStart: { type: "number", description: "Start of the bend region along axis, as a fraction 0..1 of the body's length (or 0..100 when > 1). Default 0." },
+        regionEnd: { type: "number", description: "End of the bend region along axis, as a fraction 0..1 of the body's length (or 0..100 when > 1). Default 1." },
+      },
+      required: ["angle"],
+    },
+  },
+  {
     name: "layerling_take_rotation_as_zero",
     description: "Put the rotation of a turned mesh into its points, as the editor's \"Take as zero\" does: the body stays where it stands, its three angles read 0, and its frame, handles and later rotations follow the plate again. When point and normal of a flat face are given (as in \"Align frame to face\"), the body still stays where it stands, but its frame and handles align to that face instead (one axis on the face normal, the others along the face's minimum-area rectangle, or closest to the world/workplane on a round face), working even when the body currently reads 0/0/0 (e.g. a split part). For an imported STL, OBJ or 3MF, or another plain mesh; its width, depth and height become those of the aligned box. A plain group is grouped again in that frame instead (Discussion #2321): its parts keep their kinds and measures, and the new group keeps its id, name, colour, pivot, pinned sizes and pinned notes. Refused for a curved face, a shape with measures of its own, text, an exact body (STEP, make_exact), a locked group, a bundle, a hull, an intersection, a loft, a group holding a locked part, and a body with paint, a surface texture, a wrap or edge work. To turn a body back to how it was made instead, set its rotation, rotationX and rotationZ to 0 with layerling_update_object. One undo step. Returns the new object.",
     inputSchema: {

@@ -202,6 +202,7 @@ export type LayerlingMcpCommandName =
   | "separate_parts"
   | "split_objects"
   | "wrap_around_cylinder"
+  | "bend_object"
   | "take_rotation_as_zero"
   | "texture_surface"
   | "simplify_mesh"

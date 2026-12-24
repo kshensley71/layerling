@@ -190,6 +190,7 @@ export {
   ToolbarMateFacesIcon,
   ToolbarNoteIcon,
   ToolbarSplitIcon,
+  ToolbarBendIcon,
   ToolbarPasteIcon,
   ToolbarRedoIcon,
   ToolbarSettingsIcon,

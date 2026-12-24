@@ -175,6 +175,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_remove_notes` | verwijdert notities op id |
 | `layerling_inspect_errors` | toont de laatste melding en de laatste fout, plus de meldingen en fouten van de sessie |
 | `layerling_wrap_around_cylinder` | wikkelt een plat liggend lichaam, bijvoorbeeld een SVG of tekst, om een cilinder, naar buiten of naar binnen als gravure |
+| `layerling_bend_object` | buigt een lichaam vloeiend langs een as over een hoek (-360° tot 360°), over het hele object of een gekozen gebied met rechte uiteinden |
 | `layerling_take_rotation_as_zero` | neemt de huidige stand van een gedraaid net als 0: het lichaam blijft staan, zijn hoeken zijn 0; een gewone groep wordt opnieuw gegroepeerd waar hij staat, de delen houden hun maten; met `point` en `normal` van een plat vlak lijnt het in plaats daarvan het kader op dat vlak uit zonder het lichaam te verplaatsen (ook bij 0°) |
 | `layerling_texture_surface` | brengt een oppervlaktestructuur aan op een lichaam: groeven, kartel, honingraat of noppen, voor grip of voor het oog, en wijzigt of verwijdert die later |
 | `layerling_simplify_mesh` | verlaagt het aantal driehoeken van een geïmporteerde mesh, tot een deel in procenten of tot een aantal driehoeken |
